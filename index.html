@@ -1,0 +1,6018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESTRO GLOBAL SOLUTIONS — Autonomous Precision Agriculture</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════════════════════════
+   CSS VARIABLES & RESET
+═══════════════════════════════════════════════════ */
+:root {
+  --bg-void: #020508;
+  --bg-deep: #040d14;
+  --bg-dark: #071520;
+  --bg-panel: rgba(6, 20, 35, 0.85);
+  --bg-card: rgba(8, 25, 45, 0.7);
+  --bg-glass: rgba(0, 200, 255, 0.03);
+
+  --neon-cyan: #00d4ff;
+  --neon-blue: #0080ff;
+  --neon-green: #00ff88;
+  --neon-amber: #ffaa00;
+  --neon-red: #ff2244;
+  --neon-purple: #8844ff;
+  --neon-teal: #00ffcc;
+
+  --cyan-dim: rgba(0, 212, 255, 0.15);
+  --green-dim: rgba(0, 255, 136, 0.15);
+  --amber-dim: rgba(255, 170, 0, 0.15);
+
+  --border-cyan: rgba(0, 212, 255, 0.3);
+  --border-blue: rgba(0, 128, 255, 0.2);
+
+  --text-primary: #e0f4ff;
+  --text-secondary: #7ab8d4;
+  --text-dim: #3a6a84;
+  --text-accent: #00d4ff;
+
+  --font-hud: 'Orbitron', monospace;
+  --font-body: 'Rajdhani', sans-serif;
+  --font-mono: 'Share Tech Mono', monospace;
+
+  --sidebar-w: 260px;
+  --nav-h: 64px;
+  --radius: 4px;
+  --radius-lg: 8px;
+
+  --glow-cyan: 0 0 20px rgba(0,212,255,0.4), 0 0 60px rgba(0,212,255,0.1);
+  --glow-green: 0 0 20px rgba(0,255,136,0.4), 0 0 60px rgba(0,255,136,0.1);
+  --glow-amber: 0 0 20px rgba(255,170,0,0.4), 0 0 60px rgba(255,170,0,0.1);
+  --glow-red:   0 0 20px rgba(255,34,68,0.4),  0 0 60px rgba(255,34,68,0.1);
+}
+/* ═══════════════════════════════════════════════════
+   MERCURY THEME — Light Mode
+   Warm platinum · Slate · Brushed silver · Sage accent
+═══════════════════════════════════════════════════ */
+[data-theme="light"] {
+  /* Backgrounds — warm white to cool stone */
+  --bg-void: #f5f4f2;
+  --bg-deep: #edecea;
+  --bg-dark: #e2e0dc;
+  --bg-panel: rgba(255, 254, 252, 0.97);
+  --bg-card: rgba(255, 254, 252, 0.92);
+  --bg-glass: rgba(120, 113, 108, 0.06);
+
+  /* Mercury accent palette — no neons, all refined */
+  --neon-cyan: #2563a8;        /* steel blue — primary accent */
+  --neon-blue: #1a4f8c;        /* deep navy */
+  --neon-green: #2d6a4f;       /* sage green */
+  --neon-amber: #a16207;       /* warm amber */
+  --neon-red: #b91c1c;         /* muted crimson */
+  --neon-purple: #6d28d9;      /* refined violet */
+  --neon-teal: #0f766e;        /* teal */
+
+  /* Dim layers */
+  --cyan-dim: rgba(37, 99, 168, 0.08);
+  --green-dim: rgba(45, 106, 79, 0.08);
+  --amber-dim: rgba(161, 98, 7, 0.08);
+
+  /* Borders — hairline platinum */
+  --border-cyan: rgba(37, 99, 168, 0.2);
+  --border-blue: rgba(26, 79, 140, 0.15);
+
+  /* Typography */
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-dim: #a8a29e;
+  --text-accent: #2563a8;
+
+  /* No glows in Mercury — use subtle shadows instead */
+  --glow-cyan:  0 1px 3px rgba(37,99,168,0.15), 0 4px 12px rgba(37,99,168,0.08);
+  --glow-green: 0 1px 3px rgba(45,106,79,0.15), 0 4px 12px rgba(45,106,79,0.08);
+  --glow-amber: 0 1px 3px rgba(161,98,7,0.15),  0 4px 12px rgba(161,98,7,0.08);
+  --glow-red:   0 1px 3px rgba(185,28,28,0.15), 0 4px 12px rgba(185,28,28,0.08);
+
+  /* Mercury font stack — refined serifs + geometric sans */
+  --font-hud: 'Georgia', 'Times New Roman', serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Courier New', 'Lucida Console', monospace;
+
+  --radius: 6px;
+  --radius-lg: 12px;
+}
+
+/* ── Mercury Global Resets ── */
+[data-theme="light"] body {
+  background: var(--bg-void);
+  background-image:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(180,170,160,0.12) 0%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a8a29e' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ── Mercury Scrollbar ── */
+[data-theme="light"] ::-webkit-scrollbar { width: 4px; }
+[data-theme="light"] ::-webkit-scrollbar-track { background: var(--bg-deep); }
+[data-theme="light"] ::-webkit-scrollbar-thumb { background: #c4bdb6; border-radius: 2px; }
+
+/* ── Mercury Navbar (Landing) ── */
+[data-theme="light"] .land-nav {
+  background: rgba(245, 244, 242, 0.94);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(120,113,108,0.18);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+[data-theme="light"] .nav-logo-text {
+  color: #1c1917;
+  font-family: 'Georgia', serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: none;
+}
+
+[data-theme="light"] .nav-links a {
+  color: #57534e;
+  font-family: 'Segoe UI', sans-serif;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="light"] .nav-links a:hover {
+  color: #2563a8;
+  text-shadow: none;
+}
+
+[data-theme="light"] .nav-hamburger {
+  border-color: rgba(120,113,108,0.3);
+  color: #57534e;
+}
+
+/* ── Mercury Buttons ── */
+[data-theme="light"] .btn-primary {
+  background: #2563a8;
+  border: 1px solid #1a4f8c;
+  color: #ffffff;
+  clip-path: none;
+  border-radius: var(--radius);
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 3px rgba(37,99,168,0.3), 0 1px 0 rgba(255,255,255,0.1) inset;
+}
+[data-theme="light"] .btn-primary:hover {
+  background: #1a4f8c;
+  box-shadow: 0 4px 12px rgba(37,99,168,0.25);
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .btn-ghost {
+  border: 1px solid rgba(120,113,108,0.3);
+  color: #57534e;
+  border-radius: var(--radius);
+  font-family: 'Segoe UI', sans-serif;
+}
+[data-theme="light"] .btn-ghost:hover {
+  border-color: #2563a8;
+  color: #2563a8;
+  background: rgba(37,99,168,0.04);
+}
+
+[data-theme="light"] .btn-hero-primary {
+  background: linear-gradient(135deg, #2563a8, #1a4f8c);
+  border: 1px solid #1a4f8c;
+  color: #ffffff;
+  clip-path: none;
+  border-radius: var(--radius);
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 8px rgba(37,99,168,0.3);
+}
+[data-theme="light"] .btn-hero-primary:hover {
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(37,99,168,0.35);
+  transform: translateY(-2px);
+}
+[data-theme="light"] .btn-hero-primary::before { display: none; }
+
+[data-theme="light"] .btn-hero-secondary {
+  border: 1.5px solid rgba(120,113,108,0.35);
+  color: #57534e;
+  border-radius: var(--radius);
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+}
+[data-theme="light"] .btn-hero-secondary:hover {
+  border-color: #2563a8;
+  color: #2563a8;
+  background: rgba(37,99,168,0.04);
+}
+
+/* ── Mercury Hero ── */
+[data-theme="light"] .hero-grid {
+  background-image:
+    linear-gradient(rgba(120,113,108,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,113,108,0.05) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+[data-theme="light"] .hero-badge {
+  color: #2d6a4f;
+  border-color: rgba(45,106,79,0.3);
+  background: rgba(45,106,79,0.06);
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  border-radius: 20px;
+}
+[data-theme="light"] .hero-badge::before {
+  background: #2d6a4f;
+  box-shadow: none;
+}
+
+[data-theme="light"] .hero-title .line1 { color: #1c1917; }
+[data-theme="light"] .hero-title .line2 {
+  color: #2563a8;
+  text-shadow: none;
+  animation: none;
+}
+[data-theme="light"] .hero-title .line3 {
+  -webkit-text-stroke: 1.5px rgba(37,99,168,0.35);
+}
+
+[data-theme="light"] .hero-stat {
+  border-left: 2px solid rgba(37,99,168,0.25);
+}
+[data-theme="light"] .hero-stat-num {
+  color: #2563a8;
+  text-shadow: none;
+}
+[data-theme="light"] .hero-stat-label { color: #a8a29e; }
+
+/* ── Mercury Loading Screen ── */
+[data-theme="light"] #page-loading {
+  background: #f5f4f2;
+}
+[data-theme="light"] .loading-grid {
+  background-image:
+    linear-gradient(rgba(120,113,108,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,113,108,0.05) 1px, transparent 1px);
+}
+[data-theme="light"] .loading-brand {
+  color: #1c1917;
+  text-shadow: none;
+  font-family: 'Georgia', serif;
+}
+[data-theme="light"] .loading-tagline { color: #a8a29e; }
+[data-theme="light"] .loading-ring:nth-child(1) { border-color: rgba(37,99,168,0.25); }
+[data-theme="light"] .loading-ring:nth-child(2) { border-color: rgba(45,106,79,0.2); }
+[data-theme="light"] .loading-ring:nth-child(3) { border-color: rgba(161,98,7,0.25); }
+[data-theme="light"] .loading-ring-dot::before {
+  background: #2563a8;
+  box-shadow: none;
+}
+[data-theme="light"] .loading-logo-svg { filter: none; }
+[data-theme="light"] .loading-msg { color: #2d6a4f; text-shadow: none; }
+[data-theme="light"] .loading-bar-wrap { background: rgba(120,113,108,0.1); }
+[data-theme="light"] .loading-bar-fill {
+  background: linear-gradient(90deg, #1a4f8c, #2563a8, #2d6a4f);
+  box-shadow: none;
+}
+[data-theme="light"] .loading-pct { color: #a8a29e; }
+
+/* ── Mercury Top Nav (App) ── */
+[data-theme="light"] #app-topnav {
+  background: rgba(245,244,242,0.97);
+  border-bottom: 1px solid rgba(120,113,108,0.15);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.9), 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* ── Mercury Sidebar ── */
+[data-theme="light"] #app-sidebar {
+  background: #edecea;
+  border-right: 1px solid rgba(120,113,108,0.15);
+  box-shadow: 1px 0 0 rgba(255,255,255,0.7);
+}
+
+[data-theme="light"] .sidebar-brand {
+  border-bottom: 1px solid rgba(120,113,108,0.12);
+}
+
+[data-theme="light"] .nav-item {
+  color: #57534e;
+  border-radius: var(--radius);
+}
+[data-theme="light"] .nav-item:hover {
+  background: rgba(120,113,108,0.1);
+  color: #1c1917;
+}
+[data-theme="light"] .nav-item.active {
+  background: rgba(37,99,168,0.08);
+  color: #2563a8;
+  border-left: 2px solid #2563a8;
+}
+
+[data-theme="light"] .nav-section-label { color: #c4bdb6; }
+
+/* ── Mercury Cards & Panels ── */
+[data-theme="light"] .stat-card,
+[data-theme="light"] .dash-card,
+[data-theme="light"] .panel,
+[data-theme="light"] .card {
+  background: rgba(255,254,252,0.95);
+  border: 1px solid rgba(120,113,108,0.14);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04), 0 1px 0 rgba(255,255,255,0.9) inset;
+}
+
+[data-theme="light"] .card-header,
+[data-theme="light"] .panel-header {
+  border-bottom: 1px solid rgba(120,113,108,0.1);
+}
+
+/* ── Mercury HUD/Status elements ── */
+[data-theme="light"] .status-dot.online { background: #2d6a4f; box-shadow: none; }
+[data-theme="light"] .status-dot.idle   { background: #a16207; box-shadow: none; }
+[data-theme="light"] .status-dot.offline { background: #b91c1c; box-shadow: none; }
+
+[data-theme="light"] .badge,
+[data-theme="light"] .tag {
+  background: rgba(37,99,168,0.08);
+  color: #2563a8;
+  border: 1px solid rgba(37,99,168,0.2);
+  border-radius: 4px;
+}
+
+/* ── Mercury Tables ── */
+[data-theme="light"] table { border-collapse: collapse; }
+[data-theme="light"] th {
+  background: #edecea;
+  color: #78716c;
+  font-family: 'Segoe UI', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(120,113,108,0.15);
+}
+[data-theme="light"] td {
+  border-bottom: 1px solid rgba(120,113,108,0.08);
+}
+[data-theme="light"] tr:hover td {
+  background: rgba(120,113,108,0.04);
+}
+
+/* ── Mercury Inputs & Forms ── */
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+  background: #ffffff;
+  border: 1px solid rgba(120,113,108,0.25);
+  color: #1c1917;
+  border-radius: var(--radius);
+  font-family: 'Segoe UI', sans-serif;
+}
+[data-theme="light"] input:focus,
+[data-theme="light"] select:focus,
+[data-theme="light"] textarea:focus {
+  border-color: #2563a8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37,99,168,0.1);
+}
+
+/* ── Mercury Range Sliders ── */
+[data-theme="light"] input[type="range"] {
+  accent-color: #2563a8;
+  background: transparent;
+  border: none;
+}
+
+/* ── Mercury Toast ── */
+[data-theme="light"] .toast {
+  background: rgba(255,254,252,0.97);
+  border: 1px solid rgba(120,113,108,0.2);
+  color: #1c1917;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+  border-radius: var(--radius);
+}
+[data-theme="light"] .toast.success { border-left: 3px solid #2d6a4f; }
+[data-theme="light"] .toast.warning { border-left: 3px solid #a16207; }
+[data-theme="light"] .toast.error   { border-left: 3px solid #b91c1c; }
+
+/* ── Mercury Section headings ── */
+[data-theme="light"] .section-title,
+[data-theme="light"] .page-title,
+[data-theme="light"] h1, [data-theme="light"] h2, [data-theme="light"] h3 {
+  font-family: 'Georgia', serif;
+  color: #1c1917;
+  font-weight: 700;
+}
+
+/* ── Mercury Log Status Badges ── */
+[data-theme="light"] .log-status.done {
+  background: rgba(45,106,79,0.1);
+  color: #2d6a4f;
+  border: 1px solid rgba(45,106,79,0.25);
+  border-radius: 4px;
+}
+[data-theme="light"] .log-status.abort {
+  background: rgba(185,28,28,0.08);
+  color: #b91c1c;
+  border: 1px solid rgba(185,28,28,0.2);
+  border-radius: 4px;
+}
+[data-theme="light"] .log-status.prog {
+  background: rgba(161,98,7,0.08);
+  color: #a16207;
+  border: 1px solid rgba(161,98,7,0.2);
+  border-radius: 4px;
+}
+
+/* ── Mercury HUD widgets (dashboard telemetry widgets) ── */
+[data-theme="light"] .telem-widget,
+[data-theme="light"] .hw-widget {
+  background: rgba(255,254,252,0.95);
+  border: 1px solid rgba(120,113,108,0.14);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+/* Kill cyan neon glows globally in light mode */
+[data-theme="light"] *[style*="text-shadow"] { text-shadow: none !important; }
+
+/* Chip/corner-clip shapes → soft rounded in Mercury */
+[data-theme="light"] [style*="clip-path"] {
+  clip-path: none !important;
+  border-radius: var(--radius) !important;
+}
+
+/* Neon border accents → subtle in Mercury */
+[data-theme="light"] [style*="border-color: var(--neon-cyan)"],
+[data-theme="light"] [style*="border: 1px solid var(--neon-cyan)"] {
+  border-color: rgba(37,99,168,0.25) !important;
+}
+
+/* Progress bars */
+[data-theme="light"] .progress-bar,
+[data-theme="light"] .bar-fill {
+  background: linear-gradient(90deg, #1a4f8c, #2563a8) !important;
+  box-shadow: none !important;
+}
+
+/* Activity feed */
+[data-theme="light"] .activity-dot.ok     { background: #2d6a4f; }
+[data-theme="light"] .activity-dot.info   { background: #2563a8; }
+[data-theme="light"] .activity-dot.warn   { background: #a16207; }
+[data-theme="light"] .activity-dot.error  { background: #b91c1c; }
+
+/* Map container */
+[data-theme="light"] #mission-map,
+[data-theme="light"] .leaflet-container {
+  border: 1px solid rgba(120,113,108,0.2);
+  border-radius: var(--radius-lg);
+}
+
+/* Chart.js canvas area */
+[data-theme="light"] canvas {
+  filter: none;
+}
+
+/* ── Mercury Dividers ── */
+[data-theme="light"] hr,
+[data-theme="light"] .divider {
+  border-color: rgba(120,113,108,0.12);
+}
+
+/* Settings tabs */
+[data-theme="light"] .settings-tab {
+  color: #78716c;
+  border-radius: var(--radius);
+}
+[data-theme="light"] .settings-tab.active {
+  background: rgba(37,99,168,0.08);
+  color: #2563a8;
+  border-left: 2px solid #2563a8;
+}
+
+/* ── Mercury Toggle Switch ── */
+[data-theme="light"] .toggle-switch input:checked + .toggle-slider {
+  background: #2563a8;
+}
+[data-theme="light"] .toggle-slider {
+  background: #c4bdb6;
+}
+
+/* ── Drone cards ── */
+[data-theme="light"] .drone-card {
+  background: rgba(255,254,252,0.95);
+  border: 1px solid rgba(120,113,108,0.14);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+[data-theme="light"] .drone-card.connected {
+  border-color: rgba(37,99,168,0.3);
+  box-shadow: 0 0 0 3px rgba(37,99,168,0.06);
+}
+
+/* ── Mission planner ── */
+[data-theme="light"] .mission-step {
+  border-left-color: rgba(37,99,168,0.3);
+}
+[data-theme="light"] .mission-step.active {
+  border-left-color: #2563a8;
+}
+
+/* ── Spray controls ── */
+[data-theme="light"] .spray-indicator {
+  background: rgba(45,106,79,0.1);
+  border: 1px solid rgba(45,106,79,0.25);
+  color: #2d6a4f;
+}
+
+/* ── Sidebar bottom area ── */
+[data-theme="light"] .sidebar-footer {
+  border-top: 1px solid rgba(120,113,108,0.12);
+}
+
+/* ── Mercury Mode label in topnav ── */
+[data-theme="light"] #theme-toggle {
+  background: rgba(120,113,108,0.1);
+  border: 1px solid rgba(120,113,108,0.2);
+  color: #57534e;
+  border-radius: var(--radius);
+}
+[data-theme="light"] #theme-toggle:hover {
+  background: rgba(37,99,168,0.08);
+  color: #2563a8;
+}
+
+/* ── Mercury subtle section bands ── */
+[data-theme="light"] .section-band,
+[data-theme="light"] .alt-bg {
+  background: #edecea;
+}
+
+/* ── Features section (landing) ── */
+[data-theme="light"] .feature-card {
+  background: rgba(255,254,252,0.95);
+  border: 1px solid rgba(120,113,108,0.12);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+[data-theme="light"] .feature-icon {
+  color: #2563a8;
+  background: rgba(37,99,168,0.08);
+  border-radius: 10px;
+  border: 1px solid rgba(37,99,168,0.15);
+}
+
+/* ── Connectivity/signal bars ── */
+[data-theme="light"] .signal-bar { background: rgba(120,113,108,0.15); }
+[data-theme="light"] .signal-bar.active { background: #2563a8; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-void);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--neon-cyan); border-radius: 2px; }
+
+/* ═══════════════════════════════════════════════════
+   PAGE SYSTEM
+═══════════════════════════════════════════════════ */
+.page { display: none; width: 100%; min-height: 100vh; }
+.page.active { display: block; }
+#page-dashboard, #page-drone, #page-mission, #page-spray,
+#page-telemetry, #page-history, #page-settings,#page-connectContent {
+  display: none;
+  padding-left: var(--sidebar-w);
+  padding-top: var(--nav-h);
+  min-height: 100vh;
+}
+#page-dashboard.active, #page-drone.active, #page-mission.active,
+#page-spray.active, #page-telemetry.active, #page-history.active,#page-connectContent.active,
+#page-settings.active { display: block; }
+
+/* ═══════════════════════════════════════════════════
+   LOADING SCREEN
+═══════════════════════════════════════════════════ */
+#page-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-void);
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.loading-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridPulse 4s ease-in-out infinite;
+}
+
+@keyframes gridPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.loading-content { position: relative; text-align: center; z-index: 2; }
+
+.loading-logo-svg {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 30px;
+  animation: logoSpin 4s linear infinite;
+  filter: drop-shadow(0 0 20px var(--neon-cyan));
+}
+
+@keyframes logoSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.loading-brand {
+  font-family: var(--font-hud);
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+  margin-bottom: 8px;
+}
+
+.loading-tagline {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.2em;
+  margin-bottom: 50px;
+}
+
+.loading-rings {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 40px;
+}
+
+.loading-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.loading-ring:nth-child(1) {
+  width: 180px; height: 180px;
+  border-color: rgba(0,212,255,0.3);
+  animation: ringPulse 2s ease-in-out infinite;
+}
+.loading-ring:nth-child(2) {
+  width: 130px; height: 130px;
+  border-color: rgba(0,255,136,0.3);
+  animation: ringPulse 2s ease-in-out infinite 0.5s;
+}
+.loading-ring:nth-child(3) {
+  width: 80px; height: 80px;
+  border-color: rgba(255,170,0,0.4);
+  animation: ringPulse 2s ease-in-out infinite 1s;
+}
+.loading-ring-dot {
+  position: absolute;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  animation: ringDotSpin 3s linear infinite;
+}
+.loading-ring-dot::before {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  top: -4px; left: 50%;
+  transform: translateX(-50%);
+  box-shadow: var(--glow-cyan);
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.4; transform: translate(-50%,-50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%,-50%) scale(1.03); }
+}
+@keyframes ringDotSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.loading-msg {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--neon-green);
+  letter-spacing: 0.1em;
+  margin-bottom: 20px;
+  height: 20px;
+  text-shadow: var(--glow-green);
+}
+
+.loading-bar-wrap {
+  width: 360px;
+  max-width: 90vw;
+  height: 3px;
+  background: rgba(0,212,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan), var(--neon-green));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  box-shadow: 0 0 12px var(--neon-cyan);
+}
+
+.loading-pct {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 10px;
+  letter-spacing: 0.1em;
+}
+
+/* ═══════════════════════════════════════════════════
+   NAVBAR (LANDING)
+═══════════════════════════════════════════════════ */
+.land-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  height: 70px;
+  background: rgba(2, 5, 8, 0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-cyan);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.nav-logo-icon {
+  width: 36px; height: 36px;
+  position: relative;
+}
+
+.nav-logo-text {
+  font-family: var(--font-hud);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  letter-spacing: 0.15em;
+  text-shadow: var(--glow-cyan);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+
+.nav-links a:hover {
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.nav-cta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.btn-primary {
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 10px 24px;
+  border: 1px solid var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary:hover {
+  background: rgba(0,212,255,0.2);
+  box-shadow: var(--glow-cyan);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 10px 24px;
+  border: 1px solid rgba(0,212,255,0.3);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-ghost:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+}
+
+.nav-hamburger {
+  display: none;
+  background: none;
+  border: 1px solid var(--border-cyan);
+  color: var(--neon-cyan);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+/* ═══════════════════════════════════════════════════
+   HERO SECTION
+═══════════════════════════════════════════════════ */
+#page-landing { display: none; }
+#page-landing.active { display: block; }
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-top: 70px;
+}
+
+#particle-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  z-index: 1;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 3;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  width: 100%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--neon-green);
+  border: 1px solid rgba(0,255,136,0.3);
+  padding: 6px 16px;
+  letter-spacing: 0.15em;
+  margin-bottom: 24px;
+  background: rgba(0,255,136,0.05);
+  animation: badgePulse 2s ease-in-out infinite;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--neon-green);
+  border-radius: 50%;
+  box-shadow: var(--glow-green);
+  animation: dotBlink 1s ease-in-out infinite;
+}
+
+@keyframes badgePulse {
+  0%, 100% { border-color: rgba(0,255,136,0.3); }
+  50% { border-color: rgba(0,255,136,0.7); }
+}
+
+@keyframes dotBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.hero-title {
+  font-family: var(--font-hud);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.0;
+  letter-spacing: 0.05em;
+  margin-bottom: 24px;
+}
+
+.hero-title .line1 { color: var(--text-primary); display: block; }
+.hero-title .line2 {
+  color: var(--neon-cyan);
+  display: block;
+  text-shadow: var(--glow-cyan);
+  animation: titleGlow 3s ease-in-out infinite;
+}
+.hero-title .line3 {
+  color: transparent;
+  display: block;
+  -webkit-text-stroke: 1px rgba(0,212,255,0.5);
+}
+
+@keyframes titleGlow {
+  0%, 100% { text-shadow: 0 0 20px rgba(0,212,255,0.4); }
+  50% { text-shadow: 0 0 40px rgba(0,212,255,0.8), 0 0 80px rgba(0,212,255,0.3); }
+}
+
+.hero-desc {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 40px;
+  max-width: 480px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 60px;
+}
+
+.btn-hero {
+  font-family: var(--font-hud);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 16px 36px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.35s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-hero-primary {
+  background: linear-gradient(135deg, rgba(0,128,255,0.3), rgba(0,212,255,0.2));
+  border: 1px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+}
+
+.btn-hero-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  opacity: 0;
+  transition: opacity 0.35s;
+  z-index: -1;
+}
+
+.btn-hero-primary:hover { color: var(--bg-void); box-shadow: var(--glow-cyan); }
+.btn-hero-primary:hover::before { opacity: 1; }
+
+.btn-hero-secondary {
+  border: 1px solid rgba(0,212,255,0.25);
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.btn-hero-secondary:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(0,212,255,0.05);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.hero-stat {
+  border-left: 2px solid var(--border-cyan);
+  padding-left: 16px;
+}
+
+.hero-stat-num {
+  font-family: var(--font-hud);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+  line-height: 1;
+}
+
+.hero-stat-label {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* Hero Visual */
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radar-container {
+  position: relative;
+  width: 460px;
+  height: 460px;
+  max-width: 100%;
+}
+
+.radar-svg {
+  width: 100%;
+  height: 100%;
+  animation: radarGlow 4s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(0,212,255,0.3));
+}
+
+@keyframes radarGlow {
+  0%, 100% { filter: drop-shadow(0 0 15px rgba(0,212,255,0.3)); }
+  50% { filter: drop-shadow(0 0 35px rgba(0,212,255,0.6)); }
+}
+
+.radar-sweep {
+  transform-origin: 50% 50%;
+  animation: sweep 4s linear infinite;
+}
+
+@keyframes sweep {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.drone-float {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  animation: droneFloat 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes droneFloat {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50%       { transform: translate(-50%, -50%) translateY(-15px); }
+}
+
+/* Telemetry Widgets */
+.telem-widget {
+  position: absolute;
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 12px 16px;
+  backdrop-filter: blur(12px);
+  animation: widgetFloat 3s ease-in-out infinite;
+}
+
+.telem-widget:nth-child(1) { top: 10%; right: -5%; animation-delay: 0s; }
+.telem-widget:nth-child(2) { bottom: 15%; right: 0%; animation-delay: 0.7s; }
+.telem-widget:nth-child(3) { top: 40%; left: -10%; animation-delay: 1.4s; }
+
+@keyframes widgetFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+.tw-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tw-value {
+  font-family: var(--font-hud);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.tw-unit { font-size: 0.65rem; color: var(--text-dim); }
+
+/* ═══════════════════════════════════════════════════
+   FEATURES SECTION
+═══════════════════════════════════════════════════ */
+.section {
+  padding: 100px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 70px;
+}
+
+.section-tag {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--neon-green);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.section-title {
+  font-family: var(--font-hud);
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.section-title span { color: var(--neon-cyan); text-shadow: var(--glow-cyan); }
+
+.section-desc {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.feature-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 36px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s;
+  cursor: default;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.feature-card:hover::before { transform: translateX(100%); }
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(0,212,255,0.05), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.feature-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan), inset 0 0 40px rgba(0,212,255,0.03);
+  transform: translateY(-4px);
+}
+
+.feature-card:hover::after { opacity: 1; }
+
+.feature-icon {
+  width: 52px; height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-cyan);
+  background: rgba(0,212,255,0.05);
+  margin-bottom: 24px;
+  font-size: 1.4rem;
+  color: var(--neon-cyan);
+  position: relative;
+  z-index: 1;
+  transition: all 0.4s;
+}
+
+.feature-card:hover .feature-icon {
+  box-shadow: var(--glow-cyan);
+  background: rgba(0,212,255,0.12);
+}
+
+.feature-icon.green { color: var(--neon-green); border-color: rgba(0,255,136,0.3); }
+.feature-icon.amber { color: var(--neon-amber); border-color: rgba(255,170,0,0.3); }
+.feature-icon.purple { color: var(--neon-purple); border-color: rgba(136,68,255,0.3); }
+
+.feature-card:hover .feature-icon.green { box-shadow: var(--glow-green); }
+.feature-card:hover .feature-icon.amber { box-shadow: var(--glow-amber); }
+
+.feature-title {
+  font-family: var(--font-hud);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+
+.feature-desc {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  position: relative; z-index: 1;
+}
+
+.feature-num {
+  position: absolute;
+  bottom: 20px; right: 24px;
+  font-family: var(--font-hud);
+  font-size: 3rem;
+  font-weight: 900;
+  color: rgba(0,212,255,0.06);
+  line-height: 1;
+}
+
+/* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+.land-footer {
+  background: var(--bg-deep);
+  border-top: 1px solid var(--border-cyan);
+  padding: 60px 40px 30px;
+}
+
+.footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+
+.footer-brand-name {
+  font-family: var(--font-hud);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  letter-spacing: 0.2em;
+  text-shadow: var(--glow-cyan);
+  margin-bottom: 12px;
+}
+
+.footer-brand-desc {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+.footer-col-title {
+  font-family: var(--font-hud);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 8px; }
+.footer-col ul li a {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer-col ul li a:hover { color: var(--neon-cyan); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(0,212,255,0.1);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.footer-socials { display: flex; gap: 12px; }
+.footer-social {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: all 0.3s;
+}
+.footer-social:hover {
+  color: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+/* ═══════════════════════════════════════════════════
+   AUTH PAGES (LOGIN / REGISTER)
+═══════════════════════════════════════════════════ */
+#page-login.active, #page-register.active { display: flex; min-height: 100vh; }
+
+.auth-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.auth-visual {
+  flex: 1;
+  background: var(--bg-deep);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-radar {
+  position: relative;
+  width: 400px;
+  height: 400px;
+}
+
+.auth-radar svg {
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 0 30px rgba(0,212,255,0.3));
+}
+
+.auth-visual-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 40px;
+}
+
+.auth-visual-title {
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.auth-visual-sub {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.auth-panel {
+  width: 480px;
+  min-height: 100vh;
+  background: var(--bg-dark);
+  border-left: 1px solid var(--border-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 48px;
+}
+
+.auth-form-wrap { width: 100%; }
+
+.auth-logo {
+  font-family: var(--font-hud);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  letter-spacing: 0.2em;
+  text-shadow: var(--glow-cyan);
+  margin-bottom: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-title {
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.auth-sub {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin-bottom: 36px;
+}
+
+.form-group { margin-bottom: 20px; }
+
+.form-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.form-input {
+  width: 100%;
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--text-primary);
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s;
+  border-radius: 0;
+}
+
+.form-input:focus {
+  border-color: var(--neon-cyan);
+  background: rgba(0,212,255,0.06);
+  box-shadow: 0 0 0 1px rgba(0,212,255,0.2), inset 0 0 12px rgba(0,212,255,0.04);
+}
+
+.form-input::placeholder { color: var(--text-dim); }
+
+.form-input-icon {
+  position: relative;
+}
+
+.form-input-icon .form-input { padding-left: 44px; }
+
+.form-input-icon i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  transition: color 0.3s;
+}
+
+.form-input-icon:focus-within i { color: var(--neon-cyan); }
+
+.pwd-strength {
+  margin-top: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.pwd-bar {
+  flex: 1;
+  height: 3px;
+  background: rgba(0,212,255,0.1);
+  border-radius: 2px;
+  transition: background 0.3s;
+}
+
+.pwd-bar.active-weak   { background: var(--neon-red); }
+.pwd-bar.active-fair   { background: var(--neon-amber); }
+.pwd-bar.active-strong { background: var(--neon-green); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.btn-auth {
+  width: 100%;
+  font-family: var(--font-hud);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  padding: 16px;
+  border: 1px solid var(--neon-cyan);
+  background: rgba(0,212,255,0.1);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-auth:hover {
+  background: var(--neon-cyan);
+  color: var(--bg-void);
+  box-shadow: var(--glow-cyan);
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 24px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  color: var(--text-dim);
+}
+
+.auth-switch a {
+  color: var(--neon-cyan);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form-error {
+  color: var(--neon-red);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  margin-top: 6px;
+  display: none;
+  letter-spacing: 0.05em;
+}
+
+/* ═══════════════════════════════════════════════════
+   APP SIDEBAR
+═══════════════════════════════════════════════════ */
+.app-sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: rgba(4, 13, 20, 0.96);
+  border-right: 1px solid var(--border-cyan);
+  backdrop-filter: blur(20px);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-brand {
+  padding: 24px 20px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sidebar-brand-icon {
+  width: 40px; height: 40px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid var(--border-cyan);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--neon-cyan);
+  flex-shrink: 0;
+}
+
+.sidebar-brand-text {
+  font-family: var(--font-hud);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  letter-spacing: 0.12em;
+  text-shadow: var(--glow-cyan);
+  line-height: 1.2;
+}
+
+.sidebar-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.sidebar-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 16px 20px 8px;
+}
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding-bottom: 20px; }
+.sidebar-nav::-webkit-scrollbar { width: 0; }
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.25s;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+
+.sidebar-link i {
+  width: 20px;
+  text-align: center;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: color 0.25s;
+}
+
+.sidebar-link:hover {
+  color: var(--neon-cyan);
+  background: rgba(0,212,255,0.05);
+  border-left-color: rgba(0,212,255,0.3);
+}
+
+.sidebar-link.active {
+  color: var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+  border-left-color: var(--neon-cyan);
+}
+
+.sidebar-link.active i { color: var(--neon-cyan); }
+
+.sidebar-link .link-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  background: rgba(0,212,255,0.15);
+  color: var(--neon-cyan);
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.sidebar-status {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(0,212,255,0.1);
+}
+
+.sidebar-drone-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-dot.online { background: var(--neon-green); box-shadow: var(--glow-green); animation: dotBlink 1.5s ease-in-out infinite; }
+.status-dot.offline { background: var(--neon-red); }
+.status-dot.standby { background: var(--neon-amber); animation: dotBlink 2s ease-in-out infinite; }
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.status-text strong {
+  display: block;
+  color: var(--neon-green);
+  letter-spacing: 0.05em;
+}
+
+/* ═══════════════════════════════════════════════════
+   APP TOP NAV
+═══════════════════════════════════════════════════ */
+.app-topnav {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-w);
+  right: 0;
+  height: var(--nav-h);
+  background: rgba(4, 13, 20, 0.92);
+  border-bottom: 1px solid var(--border-cyan);
+  backdrop-filter: blur(16px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+}
+
+.topnav-title {
+  font-family: var(--font-hud);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topnav-title i { color: var(--neon-cyan); font-size: 0.85rem; }
+
+.topnav-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.topnav-clock {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--neon-cyan);
+  letter-spacing: 0.1em;
+  border: 1px solid var(--border-cyan);
+  padding: 6px 14px;
+  background: rgba(0,212,255,0.04);
+}
+
+.topnav-icon-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(0,212,255,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  font-size: 0.9rem;
+}
+
+.topnav-icon-btn:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  width: 16px; height: 16px;
+  background: var(--neon-red);
+  border-radius: 50%;
+  font-size: 0.55rem;
+  font-family: var(--font-mono);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 8px rgba(255,34,68,0.6);
+}
+
+.topnav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(0,212,255,0.04);
+  transition: all 0.3s;
+}
+
+.topnav-user:hover { border-color: var(--neon-cyan); }
+
+.topnav-avatar {
+  width: 28px; height: 28px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--bg-void);
+}
+
+.topnav-username {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.app-hamburger {
+  display: none;
+  background: none;
+  border: 1px solid var(--border-cyan);
+  color: var(--neon-cyan);
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-right: 12px;
+}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD PAGE
+═══════════════════════════════════════════════════ */
+.page-inner {
+  padding: 32px;
+  max-width: 1600px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.page-title {
+  font-family: var(--font-hud);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.1em;
+}
+
+.page-title span { color: var(--neon-cyan); }
+
+.page-breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+}
+
+/* Stat Cards */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan));
+}
+
+.stat-card.green::before { background: linear-gradient(90deg, #00994d, var(--neon-green)); }
+.stat-card.amber::before { background: linear-gradient(90deg, #994400, var(--neon-amber)); }
+.stat-card.red::before   { background: linear-gradient(90deg, #880022, var(--neon-red)); }
+
+.stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+
+.stat-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.stat-card-icon {
+  width: 42px; height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+}
+
+.stat-card.green .stat-card-icon { color: var(--neon-green); background: rgba(0,255,136,0.08); border-color: rgba(0,255,136,0.2); }
+.stat-card.amber .stat-card-icon { color: var(--neon-amber); background: rgba(255,170,0,0.08); border-color: rgba(255,170,0,0.2); }
+.stat-card.red .stat-card-icon   { color: var(--neon-red);   background: rgba(255,34,68,0.08);  border-color: rgba(255,34,68,0.2); }
+
+.stat-card-delta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--neon-green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-card-delta.neg { color: var(--neon-red); }
+
+.stat-card-val {
+  font-family: var(--font-hud);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.stat-card-label {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Dashboard Grid */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.dash-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 24px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+}
+
+.panel-title {
+  font-family: var(--font-hud);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title i { color: var(--neon-cyan); }
+
+.panel-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--neon-cyan);
+  border: 1px solid rgba(0,212,255,0.3);
+  padding: 3px 10px;
+  background: rgba(0,212,255,0.05);
+}
+
+.chart-wrap { position: relative; height: 220px; }
+
+/* Battery */
+.battery-list { display: flex; flex-direction: column; gap: 12px; }
+
+.battery-item { }
+
+.battery-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.battery-label {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.battery-pct {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.battery-pct.high { color: var(--neon-green); }
+.battery-pct.mid  { color: var(--neon-amber); }
+.battery-pct.low  { color: var(--neon-red); }
+
+.battery-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.battery-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+.battery-fill.high { background: linear-gradient(90deg, #00994d, var(--neon-green)); box-shadow: 0 0 8px rgba(0,255,136,0.4); }
+.battery-fill.mid  { background: linear-gradient(90deg, #995500, var(--neon-amber)); box-shadow: 0 0 8px rgba(255,170,0,0.4); }
+.battery-fill.low  { background: linear-gradient(90deg, #880022, var(--neon-red));   box-shadow: 0 0 8px rgba(255,34,68,0.4); }
+
+/* Mission Log */
+.log-list { display: flex; flex-direction: column; gap: 0; }
+
+.log-item {
+  display: grid;
+  grid-template-columns: 90px 1fr 80px 90px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0,212,255,0.06);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  transition: background 0.2s;
+}
+
+.log-item:hover { background: rgba(0,212,255,0.03); padding-left: 8px; }
+
+.log-date { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+.log-name { color: var(--text-primary); font-weight: 600; }
+.log-area { color: var(--text-secondary); font-size: 0.8rem; }
+
+.log-status {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  text-align: center;
+}
+
+.log-status.done  { background: rgba(0,255,136,0.1); color: var(--neon-green); border: 1px solid rgba(0,255,136,0.2); }
+.log-status.abort { background: rgba(255,34,68,0.1);  color: var(--neon-red);   border: 1px solid rgba(255,34,68,0.2); }
+.log-status.prog  { background: rgba(255,170,0,0.1);  color: var(--neon-amber); border: 1px solid rgba(255,170,0,0.2); }
+
+/* ═══════════════════════════════════════════════════
+   DRONE CONNECTION PAGE
+═══════════════════════════════════════════════════ */
+.drone-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.drone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.35s;
+  cursor: pointer;
+}
+
+.drone-card:hover {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(0,212,255,0.15);
+}
+
+.drone-card.connected { border-color: var(--neon-green); }
+.drone-card.connected::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+}
+
+.drone-card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.drone-icon-wrap {
+  width: 56px; height: 56px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(0,212,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--neon-cyan);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+.drone-card.connected .drone-icon-wrap {
+  color: var(--neon-green);
+  border-color: rgba(0,255,136,0.3);
+  background: rgba(0,255,136,0.06);
+  box-shadow: var(--glow-green);
+}
+
+.drone-card-name {
+  font-family: var(--font-hud);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.drone-card-id {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.drone-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.drone-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drone-spec-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.drone-spec-val {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.btn-connect {
+  width: 100%;
+  font-family: var(--font-hud);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 12px;
+  border: 1px solid var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.btn-connect:hover {
+  background: rgba(0,212,255,0.2);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-connect.active {
+  border-color: var(--neon-green);
+  background: rgba(0,255,136,0.1);
+  color: var(--neon-green);
+}
+
+.signal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+
+.signal-bar {
+  width: 5px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 1px;
+}
+
+.signal-bar:nth-child(1) { height: 4px; }
+.signal-bar:nth-child(2) { height: 8px; }
+.signal-bar:nth-child(3) { height: 12px; }
+.signal-bar:nth-child(4) { height: 16px; }
+.signal-bar:nth-child(5) { height: 18px; }
+
+.signal-bar.active { background: var(--neon-green); }
+
+/* ═══════════════════════════════════════════════════
+   MISSION PLANNING PAGE
+═══════════════════════════════════════════════════ */
+.mission-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 20px;
+}
+
+#map-container {
+  height: calc(100vh - 140px);
+  border: 1px solid var(--border-cyan);
+  position: relative;
+  min-height: 500px;
+}
+
+#mission-map {
+  width: 100%;
+  height: 100%;
+}
+
+.map-overlay {
+  position: absolute;
+  top: 16px; left: 16px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-btn {
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 10px 16px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(4,13,20,0.9);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+}
+
+.map-btn:hover { background: rgba(0,212,255,0.15); box-shadow: var(--glow-cyan); }
+.map-btn.active { background: rgba(0,212,255,0.2); box-shadow: var(--glow-cyan); }
+
+.mission-sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+.mission-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 20px;
+}
+
+.mission-panel-title {
+  font-family: var(--font-hud);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mission-panel-title i { color: var(--neon-cyan); }
+
+.mission-stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0,212,255,0.05);
+}
+
+.mission-stat-row:last-child { border-bottom: none; }
+
+.ms-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ms-val {
+  font-family: var(--font-hud);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+}
+
+.waypoint-list { display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; }
+.waypoint-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.1);
+}
+
+.wp-num {
+  width: 20px; height: 20px;
+  background: var(--neon-cyan);
+  color: var(--bg-void);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wp-coords {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  flex: 1;
+}
+
+.wp-del {
+  color: var(--neon-red);
+  cursor: pointer;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.wp-del:hover { opacity: 1; }
+
+/* ═══════════════════════════════════════════════════
+   SPRAY CONTROL PAGE
+═══════════════════════════════════════════════════ */
+.spray-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.spray-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 24px;
+}
+
+.spray-panel-title {
+  font-family: var(--font-hud);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spray-panel-title i { color: var(--neon-cyan); }
+
+/* Gauge */
+.gauge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.gauge-svg-wrap {
+  position: relative;
+  width: 160px; height: 100px;
+}
+
+.gauge-svg { width: 160px; height: 160px; position: absolute; top: -60px; left: 0; }
+.gauge-val {
+  position: absolute;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-hud);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--neon-cyan);
+  text-shadow: var(--glow-cyan);
+  white-space: nowrap;
+}
+
+.gauge-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Slider */
+.slider-group { margin-bottom: 24px; }
+.slider-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.slider-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+}
+
+.slider-val-display {
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--neon-cyan);
+}
+
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 4px;
+  background: rgba(0,212,255,0.15);
+  outline: none;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  background: var(--neon-cyan);
+  border-radius: 0;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Tank level */
+.tank-display {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+}
+
+.tank-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tank-body {
+  width: 60px;
+  height: 120px;
+  border: 1px solid var(--border-cyan);
+  position: relative;
+  overflow: hidden;
+  background: rgba(0,212,255,0.03);
+}
+
+.tank-fill {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(180deg, rgba(0,212,255,0.6), rgba(0,80,200,0.4));
+  transition: height 1s ease;
+  box-shadow: inset 0 4px 12px rgba(0,212,255,0.3);
+}
+
+.tank-fill::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--neon-cyan);
+  box-shadow: var(--glow-cyan);
+  animation: tankRipple 2s ease-in-out infinite;
+}
+
+@keyframes tankRipple {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.tank-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tank-stats { flex: 1; }
+.tank-stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0,212,255,0.05);
+}
+
+.ts-label { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); }
+.ts-val   { font-family: var(--font-hud); font-size: 0.8rem; font-weight: 700; color: var(--neon-cyan); }
+
+/* Spray Modes */
+.mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.mode-btn {
+  padding: 14px;
+  border: 1px solid rgba(0,212,255,0.2);
+  background: rgba(0,212,255,0.03);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-btn i { font-size: 1.3rem; }
+
+.mode-btn:hover {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+}
+
+.mode-btn.active {
+  border-color: var(--neon-green);
+  color: var(--neon-green);
+  background: rgba(0,255,136,0.08);
+  box-shadow: var(--glow-green);
+}
+
+/* System Status */
+.sys-status-list { display: flex; flex-direction: column; gap: 8px; }
+
+.sys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  background: rgba(0,212,255,0.03);
+  border: 1px solid rgba(0,212,255,0.08);
+}
+
+.sys-name {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sys-name i { color: var(--neon-cyan); font-size: 0.85rem; }
+
+.sys-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+}
+
+.sys-badge.ok    { background: rgba(0,255,136,0.1); color: var(--neon-green); border: 1px solid rgba(0,255,136,0.2); }
+.sys-badge.warn  { background: rgba(255,170,0,0.1); color: var(--neon-amber); border: 1px solid rgba(255,170,0,0.2); }
+.sys-badge.error { background: rgba(255,34,68,0.1);  color: var(--neon-red);   border: 1px solid rgba(255,34,68,0.2); }
+
+/* ═══════════════════════════════════════════════════
+   LIVE TELEMETRY PAGE
+═══════════════════════════════════════════════════ */
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.telem-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.telem-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--neon-cyan);
+  animation: scanLine 3s ease-in-out infinite;
+}
+
+@keyframes scanLine {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.01% { transform: scaleX(1); transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+
+.telem-icon {
+  font-size: 1.5rem;
+  color: var(--neon-cyan);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.telem-value {
+  font-family: var(--font-hud);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.telem-unit {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.telem-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.telem-chart-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* Activity Feed */
+.activity-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.activity-feed::-webkit-scrollbar { width: 2px; }
+.activity-feed::-webkit-scrollbar-thumb { background: var(--border-cyan); }
+
+.activity-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0,212,255,0.05);
+  animation: feedSlide 0.3s ease;
+}
+
+@keyframes feedSlide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.activity-dot.info  { background: var(--neon-cyan); box-shadow: var(--glow-cyan); }
+.activity-dot.ok    { background: var(--neon-green); box-shadow: var(--glow-green); }
+.activity-dot.warn  { background: var(--neon-amber); box-shadow: var(--glow-amber); }
+.activity-dot.alert { background: var(--neon-red);   box-shadow: var(--glow-red); }
+
+.activity-text {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.activity-time {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════
+   MISSION HISTORY PAGE
+═══════════════════════════════════════════════════ */
+.history-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.history-table-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.history-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrap { position: relative; flex: 1; min-width: 240px; }
+
+.search-input {
+  width: 100%;
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--text-primary);
+  padding: 10px 16px 10px 40px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.search-input:focus { border-color: var(--neon-cyan); }
+.search-input::placeholder { color: var(--text-dim); }
+
+.search-input-wrap i {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.filter-select {
+  background: rgba(0,212,255,0.04);
+  border: 1px solid rgba(0,212,255,0.2);
+  color: var(--text-secondary);
+  padding: 10px 16px;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+  min-width: 140px;
+}
+
+.export-btn {
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 10px 20px;
+  border: 1px solid var(--border-cyan);
+  background: rgba(0,212,255,0.06);
+  color: var(--neon-cyan);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn:hover { background: rgba(0,212,255,0.15); box-shadow: var(--glow-cyan); }
+
+.data-table { width: 100%; border-collapse: collapse; }
+
+.data-table th {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid rgba(0,212,255,0.15);
+  background: rgba(0,212,255,0.03);
+}
+
+.data-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(0,212,255,0.05);
+  font-family: var(--font-body);
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  transition: background 0.2s;
+}
+
+.data-table tr:hover td { background: rgba(0,212,255,0.03); }
+
+.data-table .td-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* ═══════════════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════════════ */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 20px;
+}
+
+.settings-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-tab {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.05em;
+}
+
+.settings-tab:hover { color: var(--neon-cyan); background: rgba(0,212,255,0.04); }
+.settings-tab.active { color: var(--neon-cyan); border-color: var(--border-cyan); background: rgba(0,212,255,0.06); border-left: 2px solid var(--neon-cyan); }
+.settings-tab i { width: 16px; text-align: center; font-size: 0.85rem; }
+
+.settings-content { }
+
+.settings-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+
+.settings-panel-title {
+  font-family: var(--font-hud);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(0,212,255,0.05);
+}
+
+.setting-info { }
+.setting-name {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.setting-desc {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Toggle */
+.toggle-switch { position: relative; width: 48px; height: 24px; cursor: pointer; flex-shrink: 0; }
+.toggle-switch input { display: none; }
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid rgba(0,212,255,0.2);
+  transition: all 0.3s;
+}
+.toggle-thumb {
+  position: absolute;
+  top: 4px; left: 4px;
+  width: 14px; height: 14px;
+  background: var(--text-dim);
+  transition: all 0.3s;
+}
+.toggle-switch input:checked ~ .toggle-track { background: rgba(0,255,136,0.15); border-color: var(--neon-green); }
+.toggle-switch input:checked ~ .toggle-thumb { left: calc(100% - 18px); background: var(--neon-green); box-shadow: var(--glow-green); }
+
+/* Profile */
+.profile-wrap {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.profile-avatar-big {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--neon-blue), var(--neon-cyan));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--bg-void);
+  flex-shrink: 0;
+  box-shadow: var(--glow-cyan);
+}
+
+.profile-form { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* Diagnostic */
+.diag-list { display: flex; flex-direction: column; gap: 10px; }
+
+.diag-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(0,212,255,0.03);
+  border: 1px solid rgba(0,212,255,0.08);
+}
+
+.diag-name {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.diag-name i { color: var(--neon-cyan); }
+
+.diag-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diag-bar-wrap { width: 120px; height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+.diag-bar { height: 100%; border-radius: 2px; background: var(--neon-green); }
+
+.diag-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--neon-green);
+  width: 36px;
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+═══════════════════════════════════════════════════ */
+.toast-container {
+  position: fixed;
+  top: 80px; right: 20px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(4, 13, 20, 0.97);
+  border: 1px solid var(--border-cyan);
+  backdrop-filter: blur(16px);
+  min-width: 300px;
+  max-width: 380px;
+  animation: toastIn 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.toast::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--neon-cyan);
+}
+
+.toast.success::before { background: var(--neon-green); }
+.toast.warning::before { background: var(--neon-amber); }
+.toast.error::before   { background: var(--neon-red); }
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.toast-icon { font-size: 1rem; color: var(--neon-cyan); flex-shrink: 0; margin-top: 1px; }
+.toast.success .toast-icon { color: var(--neon-green); }
+.toast.warning .toast-icon { color: var(--neon-amber); }
+.toast.error .toast-icon   { color: var(--neon-red); }
+
+.toast-body { flex: 1; }
+.toast-title { font-family: var(--font-hud); font-size: 0.75rem; font-weight: 700; color: var(--text-primary); letter-spacing: 0.08em; margin-bottom: 2px; }
+.toast-msg   { font-family: var(--font-body); font-size: 0.82rem; color: var(--text-secondary); }
+
+.toast-close {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  margin-top: -2px;
+  transition: color 0.2s;
+}
+
+.toast-close:hover { color: var(--text-primary); }
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR OVERLAY (mobile)
+═══════════════════════════════════════════════════ */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 190;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 1200px) {
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr; }
+  .dash-grid-3 { grid-template-columns: 1fr 1fr; }
+  .telemetry-grid { grid-template-columns: repeat(2, 1fr); }
+  .spray-grid { grid-template-columns: 1fr 1fr; }
+  .history-summary { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .hero-content { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .auth-layout { flex-direction: column; }
+  .auth-visual { display: none; }
+  .auth-panel { width: 100%; min-height: auto; border-left: none; border-top: 1px solid var(--border-cyan); }
+  .mission-layout { grid-template-columns: 1fr; }
+  #map-container { height: 400px; }
+  .settings-layout { grid-template-columns: 1fr; }
+  .settings-tabs { flex-direction: row; flex-wrap: wrap; }
+  .drone-grid { grid-template-columns: 1fr; }
+  .connect-grid{ grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+
+  .app-sidebar {
+    width: 260px;
+    transform: translateX(-100%);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay { display: block; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .sidebar-overlay.show { opacity: 1; pointer-events: all; }
+
+  .app-topnav { left: 0; }
+  .app-hamburger { display: flex; }
+
+  #page-dashboard, #page-drone, #page-mission, #page-spray,
+  #page-telemetry, #page-history, #page-settings ,#page-connectContent {
+    padding-left: 0;
+  }
+
+  .page-inner { padding: 20px 16px; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .telemetry-grid { grid-template-columns: 1fr 1fr; }
+  .spray-grid { grid-template-columns: 1fr; }
+  .dash-grid-3 { grid-template-columns: 1fr; }
+  .history-summary { grid-template-columns: 1fr 1fr; }
+
+  .land-nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+
+  .hero-content { padding: 0 20px; }
+  .hero-title { font-size: 2.4rem; }
+  .hero-stats { grid-template-columns: repeat(3, 1fr); }
+  .section { padding: 60px 20px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .auth-panel { padding: 40px 24px; }
+
+  .telem-chart-row { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .history-toolbar { flex-direction: column; }
+  .search-input-wrap { min-width: 100%; }
+}
+
+@media (min-width: 1800px) {
+  .page-inner { max-width: 1800px; }
+  .stats-row { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ═══════════════════════════════════════════════════
+   MISC UTILITIES
+═══════════════════════════════════════════════════ */
+.text-cyan   { color: var(--neon-cyan); }
+.text-green  { color: var(--neon-green); }
+.text-amber  { color: var(--neon-amber); }
+.text-red    { color: var(--neon-red); }
+.text-dim    { color: var(--text-dim); }
+.text-mono   { font-family: var(--font-mono); }
+
+.mt-20 { margin-top: 20px; }
+.mb-20 { margin-bottom: 20px; }
+
+.separator {
+  height: 1px;
+  background: rgba(0,212,255,0.08);
+  margin: 24px 0;
+}
+
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+
+/* Leaflet dark overrides */
+.leaflet-container { background: #040d14; }
+.leaflet-tile { filter: brightness(0.7) saturate(0.5) hue-rotate(180deg); }
+.leaflet-control-zoom a {
+  background: rgba(4,13,20,0.95) !important;
+  border: 1px solid var(--border-cyan) !important;
+  color: var(--neon-cyan) !important;
+}
+/* =============================================
+   CONNECT PAGE STYLES - Dark + Light Themes
+============================================= */
+
+/* =============================================
+   CONNECT PAGE - Spray Control Style
+============================================= */
+
+#page-connectContent {
+  display: none;
+  padding-left: var(--sidebar-w);
+  padding-top: var(--nav-h);
+  min-height: 100vh;
+}
+
+#page-connectContent.active {
+  display: block;
+}
+
+.connect-inner {
+  padding: 32px;
+  max-width: 1600px;
+}
+
+/* Page Header - Same as Spray */
+.connect-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.connect-header .page-title {
+  font-family: var(--font-hud);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.connect-header .page-subtitle {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* Grid like Spray Control */
+.connect-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* Panel - Same as .spray-panel */
+.connect-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  height: fit-content;
+}
+
+.connect-panel-title {
+  font-family: var(--font-hud);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(0,212,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.connect-panel-title i {
+  color: var(--neon-cyan);
+}
+
+/* Form Styling */
+.connect-form .form-group {
+  margin-bottom: 24px;
+}
+
+.connect-form label {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.connect-form .input-wrap {
+  position: relative;
+}
+
+.connect-form .input-wrap i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 1.05rem;
+}
+
+.connect-form input,
+.connect-form select {
+  width: 100%;
+  background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border-cyan);
+  color: var(--text-primary);
+  padding: 14px 16px 14px 48px;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  border-radius: var(--radius);
+  transition: all 0.3s ease;
+}
+
+.connect-form input:focus,
+.connect-form select:focus {
+  border-color: var(--neon-cyan);
+  background: rgba(0,212,255,0.08);
+  box-shadow: 0 0 0 3px rgba(0,212,255,0.15);
+}
+
+/* Submit Button - Spray Style */
+.btn-connect-submit {
+  width: 100%;
+  padding: 16px;
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  color: var(--bg-void);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-connect-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Status Card */
+.connect-status-panel {
+  text-align: center;
+  padding: 32px 20px;
+}
+
+.status-big {
+  font-size: 2.8rem;
+  font-weight: 900;
+  font-family: var(--font-hud);
+  color: var(--neon-green);
+  margin: 16px 0;
+  text-shadow: var(--glow-green);
+}
+
+.status-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Light Theme (Mercury) Support */
+[data-theme="light"] .connect-panel {
+  background: rgba(255,254,252,0.95);
+  border-color: rgba(120,113,108,0.2);
+}
+
+[data-theme="light"] .connect-panel-title {
+  color: #57534e;
+}
+
+[data-theme="light"] .connect-form input,
+[data-theme="light"] .connect-form select {
+  background: #ffffff;
+  border-color: rgba(120,113,108,0.3);
+  color: #1c1917;
+}
+
+[data-theme="light"] .btn-connect-submit {
+  background: linear-gradient(135deg, #2563a8, #1a4f8c);
+}
+
+[data-theme="light"] .status-big {
+  color: #2d6a4f;
+}
+
+/* Responsive 
+@media (max-width: 1200px) {
+  .connect-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .connect-grid {
+    grid-template-columns: 1fr;
+  }
+  #page-connectContent {
+    padding-left: 0;
+  }
+}#page-connectContent {
+  display: none;
+  padding: 32px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+#page-connectContent.active {
+  display: block;
+}*/
+
+/* Page Header */
+.connect-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-cyan);
+}
+
+.connect-page-title {
+  font-family: var(--font-hud);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+}
+
+.connect-page-subtitle {
+  font-family: var(--font-body);
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+/* Layout */
+.connect-layout {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 28px;
+}
+
+/* Glass Card */
+.glass-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-cyan);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  padding: 28px;
+  box-shadow: var(--glow-cyan);
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover {
+  box-shadow: 0 0 30px rgba(0, 212, 255, 0.15);
+}
+
+/* Form Card */
+.connect-form-card {
+  max-width: 520px;
+}
+
+.connect-form-card .card-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+}
+
+.connect-form-card h3 {
+  font-family: var(--font-hud);
+  color: var(--neon-cyan);
+  letter-spacing: 0.1em;
+  font-size: 1.1rem;
+}
+
+/* Form Styling */
+#droneConnectForm .form-group {
+  margin-bottom: 22px;
+}
+
+#droneConnectForm label {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-dim);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.input-wrap {
+  position: relative;
+}
+
+.input-wrap i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 1rem;
+  z-index: 2;
+}
+
+#droneConnectForm input,
+#droneConnectForm select {
+  width: 100%;
+  background: rgba(0, 212, 255, 0.05);
+  border: 1px solid var(--border-cyan);
+  color: var(--text-primary);
+  padding: 14px 16px 14px 48px;
+  font-family: var(--font-body);
+  border-radius: var(--radius);
+  transition: all 0.3s;
+}
+
+#droneConnectForm input:focus,
+#droneConnectForm select:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+  background: rgba(0, 212, 255, 0.08);
+}
+
+.btn-submit {
+  width: 100%;
+  margin-top: 12px;
+  padding: 16px;
+  font-family: var(--font-hud);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  color: var(--bg-void);
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow-cyan);
+}
+
+/* Status Badge */
+.header-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid var(--border-cyan);
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* =============================================
+   LIGHT THEME (Mercury) OVERRIDES
+============================================= */
+[data-theme="light"] #page-connectContent .glass-card {
+  background: rgba(255, 254, 252, 0.95);
+  border-color: rgba(120, 113, 108, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] #page-connectContent .connect-form-card h3 {
+  color: #2563a8;
+}
+
+[data-theme="light"] #droneConnectForm input,
+[data-theme="light"] #droneConnectForm select {
+  background: #ffffff;
+  border-color: rgba(120, 113, 108, 0.3);
+  color: #1c1917;
+}
+
+[data-theme="light"] #droneConnectForm input:focus,
+[data-theme="light"] #droneConnectForm select:focus {
+  border-color: #2563a8;
+  box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.12);
+}
+
+[data-theme="light"] .btn-submit {
+  background: linear-gradient(135deg, #2563a8, #1a4f8c);
+  color: white;
+}
+
+[data-theme="light"] .header-badge {
+  background: rgba(37, 99, 168, 0.08);
+  border-color: rgba(37, 99, 168, 0.25);
+  color: #57534e;
+}
+
+[data-theme="light"] .connect-page-title {
+  color: #1c1917;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .connect-layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════════════ -->
+<div id="page-loading" class="page active">
+  <div class="loading-grid"></div>
+  <div class="loading-content">
+    <svg class="loading-logo-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="55" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+      <path d="M60 5 L115 60 L60 115 L5 60 Z" fill="none" stroke="rgba(0,212,255,0.4)" stroke-width="1"/>
+      <polygon points="60,25 80,50 60,45 40,50" fill="rgba(0,212,255,0.6)"/>
+      <polygon points="60,95 75,72 60,77 45,72" fill="rgba(0,212,255,0.3)"/>
+      <line x1="40" y1="50" x2="45" y2="72" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+      <line x1="80" y1="50" x2="75" y2="72" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+      <circle cx="40" cy="50" r="5" fill="#00d4ff" opacity="0.8"/>
+      <circle cx="80" cy="50" r="5" fill="#00d4ff" opacity="0.8"/>
+      <circle cx="45" cy="72" r="4" fill="#00ff88" opacity="0.8"/>
+      <circle cx="75" cy="72" r="4" fill="#00ff88" opacity="0.8"/>
+      <circle cx="60" cy="60" r="6" fill="none" stroke="#00d4ff" stroke-width="1.5"/>
+      <circle cx="60" cy="60" r="2" fill="#00d4ff"/>
+    </svg>
+    <div class="loading-brand">ESTRO GLOBAL</div>
+    <div class="loading-tagline">AUTONOMOUS PRECISION AGRICULTURE & SMART DRONE INTELLIGENCE</div>
+    <div class="loading-rings">
+      <div class="loading-ring"><div class="loading-ring-dot"></div></div>
+      <div class="loading-ring"></div>
+      <div class="loading-ring"></div>
+    </div>
+    <div class="loading-msg" id="loading-msg">Initializing system...</div>
+    <div class="loading-bar-wrap">
+      <div class="loading-bar-fill" id="loading-bar"></div>
+    </div>
+    <div class="loading-pct" id="loading-pct">0%</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     SIDEBAR OVERLAY
+═══════════════════════════════════════════════════ -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     APP SIDEBAR
+═══════════════════════════════════════════════════ -->
+<aside class="app-sidebar" id="app-sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-icon"><i class="fas fa-drone-alt"></i></div>
+    <div>
+      <div class="sidebar-brand-text">ESTRO GLOBAL</div>
+      <div class="sidebar-brand-sub">v3.7.2 — ENTERPRISE</div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Command Center</div>
+    <div class="sidebar-link active" onclick="navigateTo('dashboard')">
+      <i class="fas fa-tachometer-alt"></i> Dashboard
+    </div>
+    <div class="sidebar-link" onclick="navigateTo('drone')">
+      <i class="fas fa-satellite-dish"></i> Drone Connection
+      <span class="link-badge">2</span>
+    </div>
+    <div class="sidebar-link" onclick="navigateTo('mission')">
+      <i class="fas fa-map-marked-alt"></i> Mission Planning
+    </div>
+
+    <div class="sidebar-section-label">Operations</div>
+    <div class="sidebar-link" onclick="navigateTo('spray')">
+      <i class="fas fa-spray-can"></i> Spray Control
+    </div>
+    <div class="sidebar-link" onclick="navigateTo('telemetry')">
+      <i class="fas fa-wave-square"></i> Live Telemetry
+      <span class="link-badge" style="background:rgba(0,255,136,0.15);color:var(--neon-green);">LIVE</span>
+    </div>
+
+    <div class="sidebar-section-label">Data</div>
+    <div class="sidebar-link" onclick="navigateTo('history')">
+      <i class="fas fa-history"></i> Mission History
+    </div>
+    <div class="sidebar-link" onclick="navigateTo('settings')">
+      <i class="fas fa-sliders-h"></i> Settings
+    </div>
+
+    <div class="sidebar-section-label">System</div>
+    <div class="sidebar-link" onclick="navigateTo('landing')">
+      <i class="fas fa-home"></i> Landing Page
+    </div>
+    <div class="sidebar-link" onclick="navigateTo('login')">
+      <i class="fas fa-sign-out-alt"></i> Sign Out
+    </div>
+  </nav>
+
+  <div class="sidebar-status">
+    <div class="sidebar-drone-status">
+      <div class="status-dot online"></div>
+      <div class="status-text">
+        <strong>DRONE EGS-7X ONLINE</strong>
+        Signal: Excellent · 98%
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════
+     APP TOP NAV
+═══════════════════════════════════════════════════ -->
+<header class="app-topnav" id="app-topnav">
+  <div style="display:flex;align-items:center;gap:0">
+    <button class="app-hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="topnav-title">
+      <i class="fas fa-circle" style="font-size:0.5rem;color:var(--neon-green);animation:dotBlink 1.5s infinite"></i>
+      <span id="topnav-page-title">COMMAND DASHBOARD</span>
+    </div>
+  </div>
+  <div class="topnav-right">
+    <div class="topnav-clock" id="topnav-clock">00:00:00</div>
+    <div class="topnav-icon-btn" onclick="showToast('Alerts','No critical alerts at this time.','info')">
+      <i class="fas fa-bell"></i>
+      <div class="notif-badge">3</div>
+    </div>
+    <div class="topnav-icon-btn" onclick="showToast('System','All systems nominal.','success')">
+      <i class="fas fa-shield-alt"></i>
+    </div>
+    <div class="topnav-user" onclick="navigateTo('settings')">
+      <div class="topnav-avatar">AK</div>
+      <div class="topnav-username">Arjun K.</div>
+      <i class="fas fa-chevron-down" style="font-size:0.65rem;color:var(--text-dim)"></i>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════
+     LANDING PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-landing" class="page">
+
+  <!-- NAVBAR -->
+  <nav class="land-nav">
+    <a class="nav-logo" href="#" onclick="navigateTo('landing')">
+      <svg class="nav-logo-icon" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="none" stroke="rgba(0,212,255,0.4)" stroke-width="1"/><polygon points="18,6 26,14 18,12 10,14" fill="#00d4ff" opacity="0.8"/><polygon points="18,30 23,22 18,24 13,22" fill="#00ff88" opacity="0.6"/><line x1="10" y1="14" x2="13" y2="22" stroke="#00d4ff" stroke-width="1.2"/><line x1="26" y1="14" x2="23" y2="22" stroke="#00d4ff" stroke-width="1.2"/></svg>
+      <span class="nav-logo-text">ESTRO GLOBAL</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta" style="display:flex; align-items:center; gap:12px;">
+  <button onclick="toggleTheme()" id="theme-toggle" 
+          style="background:none; border:1px solid var(--border-cyan); color:var(--neon-cyan); width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.1rem;">
+    <i class="fas fa-moon"></i>
+  </button>
+  <a class="btn-ghost" onclick="navigateTo('login')">Sign In</a>
+  <a class="btn-primary" onclick="navigateTo('register')"><i class="fas fa-rocket"></i> Get Started</a>
+</div>
+    <button class="nav-hamburger" onclick="showToast('Menu','Mobile nav toggled','info')"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="particle-canvas"></canvas>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-badge">AI-POWERED · PRECISION AG · v3.7</div>
+        <h1 class="hero-title">
+          <span class="line1">INTELLIGENT</span>
+          <span class="line2">DRONE</span>
+          <span class="line3">COMMAND</span>
+        </h1>
+        <p class="hero-desc">
+          Next-generation autonomous drone platform engineered for precision agriculture. AI navigation, real-time telemetry, and centimeter-accurate spray control — all from one unified command center.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-hero btn-hero-primary" onclick="navigateTo('login')">
+            <i class="fas fa-play"></i> Launch Platform
+          </a>
+          <a class="btn-hero btn-hero-secondary" onclick="navigateTo('register')">
+            <i class="fas fa-user-plus"></i> Free Trial
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-num counter" data-target="2400">0</div>
+            <div class="hero-stat-label">Missions Flown</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num counter" data-target="98">0<span>%</span></div>
+            <div class="hero-stat-label">Spray Accuracy</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num counter" data-target="340">0<span>+</span></div>
+            <div class="hero-stat-label">Hectares Covered</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="radar-container">
+          <svg class="radar-svg" viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(0,212,255,0.05)"/>
+                <stop offset="100%" stop-color="rgba(0,212,255,0)"/>
+              </radialGradient>
+              <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(0,212,255,0)"/>
+                <stop offset="100%" stop-color="rgba(0,212,255,0.4)"/>
+              </linearGradient>
+            </defs>
+            <circle cx="230" cy="230" r="220" fill="url(#radarBg)" stroke="rgba(0,212,255,0.15)" stroke-width="1"/>
+            <circle cx="230" cy="230" r="165" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1" stroke-dasharray="4 4"/>
+            <circle cx="230" cy="230" r="110" fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+            <circle cx="230" cy="230" r="55"  fill="none" stroke="rgba(0,212,255,0.18)" stroke-width="1"/>
+            <line x1="10" y1="230" x2="450" y2="230" stroke="rgba(0,212,255,0.08)" stroke-width="1"/>
+            <line x1="230" y1="10" x2="230" y2="450" stroke="rgba(0,212,255,0.08)" stroke-width="1"/>
+            <line x1="74"  y1="74"  x2="386" y2="386" stroke="rgba(0,212,255,0.05)" stroke-width="1"/>
+            <line x1="386" y1="74"  x2="74"  y2="386" stroke="rgba(0,212,255,0.05)" stroke-width="1"/>
+            <!-- Radar sweep -->
+            <g class="radar-sweep" transform-origin="230 230">
+              <path d="M230,230 L230,10 A220,220 0,0,1 408,358 Z" fill="url(#sweepGrad)" opacity="0.5"/>
+              <line x1="230" y1="230" x2="230" y2="10" stroke="rgba(0,212,255,0.8)" stroke-width="1.5"/>
+            </g>
+            <!-- Blips -->
+            <circle cx="320" cy="150" r="4" fill="#00ff88" opacity="0.9"><animate attributeName="opacity" values="0.9;0.2;0.9" dur="2.3s" repeatCount="indefinite"/></circle>
+            <circle cx="160" cy="290" r="3" fill="#00d4ff" opacity="0.8"><animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.8s" repeatCount="indefinite"/></circle>
+            <circle cx="280" cy="340" r="5" fill="#ffaa00" opacity="0.9"><animate attributeName="opacity" values="0.9;0.2;0.9" dur="3.1s" repeatCount="indefinite"/></circle>
+            <circle cx="130" cy="160" r="3" fill="#00ff88" opacity="0.7"><animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.7s" repeatCount="indefinite"/></circle>
+            <!-- Cross -->
+            <line x1="225" y1="230" x2="235" y2="230" stroke="#00d4ff" stroke-width="1.5"/>
+            <line x1="230" y1="225" x2="230" y2="235" stroke="#00d4ff" stroke-width="1.5"/>
+            <circle cx="230" cy="230" r="220" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1.5"/>
+          </svg>
+
+          <!-- Floating drone SVG -->
+          <div class="drone-float">
+            <svg width="100" height="70" viewBox="0 0 100 70" xmlns="http://www.w3.org/2000/svg">
+              <rect x="35" y="28" width="30" height="14" rx="3" fill="rgba(0,212,255,0.1)" stroke="#00d4ff" stroke-width="1"/>
+              <rect x="42" y="20" width="16" height="8" rx="2" fill="rgba(0,212,255,0.15)" stroke="#00d4ff" stroke-width="0.8"/>
+              <line x1="35" y1="35" x2="15" y2="25" stroke="#00d4ff" stroke-width="1.2"/>
+              <line x1="65" y1="35" x2="85" y2="25" stroke="#00d4ff" stroke-width="1.2"/>
+              <line x1="35" y1="42" x2="15" y2="50" stroke="#00d4ff" stroke-width="1.2"/>
+              <line x1="65" y1="42" x2="85" y2="50" stroke="#00d4ff" stroke-width="1.2"/>
+              <circle cx="15" cy="25" r="10" fill="none" stroke="#00ff88" stroke-width="1.2"><animateTransform attributeName="transform" type="rotate" from="360 15 25" to="0 15 25" dur="0.8s" repeatCount="indefinite"/></circle>
+              <circle cx="85" cy="25" r="10" fill="none" stroke="#00ff88" stroke-width="1.2"><animateTransform attributeName="transform" type="rotate" from="0 85 25" to="360 85 25" dur="0.8s" repeatCount="indefinite"/></circle>
+              <circle cx="15" cy="50" r="10" fill="none" stroke="#00ff88" stroke-width="1.2"><animateTransform attributeName="transform" type="rotate" from="0 15 50" to="360 15 50" dur="0.8s" repeatCount="indefinite"/></circle>
+              <circle cx="85" cy="50" r="10" fill="none" stroke="#00ff88" stroke-width="1.2"><animateTransform attributeName="transform" type="rotate" from="360 85 50" to="0 85 50" dur="0.8s" repeatCount="indefinite"/></circle>
+              <circle cx="50" cy="35" r="4" fill="none" stroke="#ffaa00" stroke-width="1"><animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2s" repeatCount="indefinite"/></circle>
+            </svg>
+          </div>
+
+          <!-- Floating telemetry widgets -->
+          <div class="telem-widget" style="top:8%;right:-5%">
+            <div class="tw-label">Altitude</div>
+            <div class="tw-value" id="hw-alt">48.3<span class="tw-unit">m</span></div>
+          </div>
+          <div class="telem-widget" style="bottom:14%;right:0%">
+            <div class="tw-label">Battery</div>
+            <div class="tw-value" id="hw-bat">87<span class="tw-unit">%</span></div>
+          </div>
+          <div class="telem-widget" style="top:40%;left:-12%">
+            <div class="tw-label">Speed</div>
+            <div class="tw-value" id="hw-spd">12.4<span class="tw-unit">m/s</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section">
+      <div class="section-header">
+        <span class="section-tag">// CAPABILITIES</span>
+        <h2 class="section-title">Advanced <span>Agricultural Intelligence</span></h2>
+        <p class="section-desc">Purpose-built technology stack engineered for the demands of modern precision agriculture at scale.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-brain"></i></div>
+          <div class="feature-title">AI Navigation</div>
+          <div class="feature-desc">Neural path-planning with real-time obstacle avoidance. Autonomous field mapping and adaptive flight correction using onboard AI models.</div>
+          <div class="feature-num">01</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon green"><i class="fas fa-tint"></i></div>
+          <div class="feature-title">Precision Spraying</div>
+          <div class="feature-desc">Variable-rate spray delivery with centimeter-level accuracy. Smart nozzle control reduces chemical usage by up to 40% vs conventional methods.</div>
+          <div class="feature-num">02</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon amber"><i class="fas fa-map"></i></div>
+          <div class="feature-title">Live Mapping</div>
+          <div class="feature-desc">Real-time field mapping with NDVI analysis and multi-spectral imagery. Generate actionable crop health insights on every mission.</div>
+          <div class="feature-num">03</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon purple"><i class="fas fa-broadcast-tower"></i></div>
+          <div class="feature-title">Extended Range</div>
+          <div class="feature-desc">Proprietary mesh-link protocol delivers 15km operational radius. Dual-channel encrypted telemetry with automatic frequency hopping.</div>
+          <div class="feature-num">04</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+          <div class="feature-title">Deep Analytics</div>
+          <div class="feature-desc">ML-powered mission analytics with yield prediction, spray efficiency reports, and complete audit trail for every field operation.</div>
+          <div class="feature-num">05</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon green"><i class="fas fa-shield-alt"></i></div>
+          <div class="feature-title">Safety Systems</div>
+          <div class="feature-desc">Redundant fail-safes including geofencing, auto-return-to-home, emergency parachute trigger, and real-time collision detection.</div>
+          <div class="feature-num">06</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="land-footer" id="contact">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-col">
+          <div class="footer-brand-name">ESTRO GLOBAL SOLUTIONS</div>
+          <p class="footer-brand-desc">Pioneering the future of autonomous precision agriculture through intelligent drone technology and advanced AI systems.</p>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Platform</div>
+          <ul>
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Mission Planner</a></li>
+            <li><a href="#">Analytics</a></li>
+            <li><a href="#">API Docs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Company</div>
+          <ul>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Press</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Contact</div>
+          <ul>
+            <li><a href="#">support@estroglobal.in</a></li>
+            <li><a href="#">+91 40 1234 5678</a></li>
+            <li><a href="#">Hyderabad, Telangana</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-copy">© 2026 ESTRO GLOBAL SOLUTIONS. ALL RIGHTS RESERVED.</div>
+        <div class="footer-socials">
+          <a class="footer-social" href="#"><i class="fab fa-twitter"></i></a>
+          <a class="footer-social" href="#"><i class="fab fa-linkedin"></i></a>
+          <a class="footer-social" href="#"><i class="fab fa-github"></i></a>
+          <a class="footer-social" href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     LOGIN PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <div class="loading-grid"></div>
+      <div class="auth-radar">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="1" stroke-dasharray="3 5"/>
+          <circle cx="200" cy="200" r="90"  fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="40"  fill="none" stroke="rgba(0,212,255,0.18)" stroke-width="1"/>
+          <line x1="10" y1="200" x2="390" y2="200" stroke="rgba(0,212,255,0.07)" stroke-width="1"/>
+          <line x1="200" y1="10" x2="200" y2="390" stroke="rgba(0,212,255,0.07)" stroke-width="1"/>
+          <g style="transform-origin:200px 200px;animation:sweep 5s linear infinite">
+            <path d="M200,200 L200,10 A190,190 0,0,1 360,310 Z" fill="rgba(0,212,255,0.12)"/>
+            <line x1="200" y1="200" x2="200" y2="10" stroke="rgba(0,212,255,0.7)" stroke-width="1.5"/>
+          </g>
+          <circle cx="280" cy="130" r="5" fill="#00ff88"><animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="140" cy="260" r="4" fill="#00d4ff"><animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.7s" repeatCount="indefinite"/></circle>
+          <circle cx="310" cy="290" r="3" fill="#ffaa00"><animate attributeName="opacity" values="0.9;0.2;0.9" dur="3s" repeatCount="indefinite"/></circle>
+        </svg>
+      </div>
+      <div class="auth-visual-overlay">
+        <div class="auth-visual-title">MISSION CONTROL ACCESS</div>
+        <div class="auth-visual-sub">Secure authentication required. Your drone fleet and field operations are protected with enterprise-grade encryption.</div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-form-wrap">
+        <div class="auth-logo">
+          <i class="fas fa-hexagon" style="color:var(--neon-cyan)"></i>
+          ESTRO GLOBAL
+        </div>
+        <h2 class="auth-title">Welcome back</h2>
+        <p class="auth-sub">Sign in to your command center</p>
+
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="form-input-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" class="form-input" id="login-email" placeholder="operator@estroglobal.in">
+          </div>
+          <div class="form-error" id="login-email-err">Please enter a valid email</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-input" id="login-pwd" placeholder="••••••••••">
+          </div>
+          <div class="form-error" id="login-pwd-err">Password is required</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input type="checkbox" style="accent-color:var(--neon-cyan)">
+            <span style="font-family:var(--font-body);font-size:0.85rem;color:var(--text-dim)">Remember device</span>
+          </label>
+          <a href="#" style="font-family:var(--font-body);font-size:0.85rem;color:var(--neon-cyan);text-decoration:none">Forgot password?</a>
+        </div>
+
+        <button class="btn-auth" onclick="handleLogin()">
+          <i class="fas fa-sign-in-alt"></i> AUTHENTICATE & LAUNCH
+        </button>
+
+        <div class="auth-switch">
+          New to Estro Global? <a onclick="navigateTo('register')">Create account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     REGISTER PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-register" class="page">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <div class="loading-grid"></div>
+      <div class="auth-radar">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="200" cy="200" r="190" fill="none" stroke="rgba(0,255,136,0.12)" stroke-width="1"/>
+          <circle cx="200" cy="200" r="140" fill="none" stroke="rgba(0,255,136,0.1)" stroke-width="1" stroke-dasharray="3 5"/>
+          <circle cx="200" cy="200" r="90"  fill="none" stroke="rgba(0,255,136,0.12)" stroke-width="1"/>
+          <g style="transform-origin:200px 200px;animation:sweep 4s linear infinite">
+            <path d="M200,200 L200,10 A190,190 0,0,1 360,310 Z" fill="rgba(0,255,136,0.08)"/>
+            <line x1="200" y1="200" x2="200" y2="10" stroke="rgba(0,255,136,0.7)" stroke-width="1.5"/>
+          </g>
+          <circle cx="150" cy="130" r="5" fill="#00ff88"><animate attributeName="opacity" values="1;0.2;1" dur="2.5s" repeatCount="indefinite"/></circle>
+          <circle cx="270" cy="250" r="4" fill="#00d4ff"><animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.9s" repeatCount="indefinite"/></circle>
+        </svg>
+      </div>
+      <div class="auth-visual-overlay">
+        <div class="auth-visual-title">JOIN THE ESTRO NETWORK</div>
+        <div class="auth-visual-sub">Set up your precision agriculture command center in minutes. Access real-time drone telemetry, AI mission planning, and advanced analytics.</div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-form-wrap">
+        <div class="auth-logo"><i class="fas fa-hexagon" style="color:var(--neon-cyan)"></i> ESTRO GLOBAL</div>
+        <h2 class="auth-title">Create Account</h2>
+        <p class="auth-sub">Start your free precision agriculture mission</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <div class="form-input-icon">
+              <i class="fas fa-user"></i>
+              <input type="text" class="form-input" placeholder="Arjun">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" placeholder="Kumar">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <div class="form-input-icon">
+            <i class="fas fa-envelope"></i>
+            <input type="email" class="form-input" placeholder="you@company.in">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Organization</label>
+          <div class="form-input-icon">
+            <i class="fas fa-building"></i>
+            <input type="text" class="form-input" placeholder="Farm / Company Name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="form-input-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-input" id="reg-pwd" placeholder="Create strong password" oninput="checkPwdStrength(this.value)">
+          </div>
+          <div class="pwd-strength" id="pwd-strength">
+            <div class="pwd-bar" id="ps1"></div>
+            <div class="pwd-bar" id="ps2"></div>
+            <div class="pwd-bar" id="ps3"></div>
+            <div class="pwd-bar" id="ps4"></div>
+          </div>
+        </div>
+
+        <button class="btn-auth" onclick="handleRegister()">
+          <i class="fas fa-user-plus"></i> CREATE COMMAND ACCOUNT
+        </button>
+
+        <div class="auth-switch">
+          Already have an account? <a onclick="navigateTo('login')">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     DASHBOARD PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-dashboard">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>COMMAND</span> DASHBOARD</div>
+        <div class="page-breadcrumb">// HOME / DASHBOARD — LIVE OPERATIONS</div>
+      </div>
+      <button class="btn-primary" onclick="showToast('Mission','New mission created successfully!','success')">
+        <i class="fas fa-plus"></i> NEW MISSION
+      </button>
+    </div>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-top">
+          <div class="stat-card-icon"><i class="fas fa-drone-alt"></i></div>
+          <div class="stat-card-delta"><i class="fas fa-arrow-up"></i> +2</div>
+        </div>
+        <div class="stat-card-val" id="ds-drones">4</div>
+        <div class="stat-card-label">Active Drones</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-card-top">
+          <div class="stat-card-icon green"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-card-delta"><i class="fas fa-arrow-up"></i> +12</div>
+        </div>
+        <div class="stat-card-val" id="ds-missions">247</div>
+        <div class="stat-card-label">Missions Complete</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-card-top">
+          <div class="stat-card-icon amber"><i class="fas fa-leaf"></i></div>
+          <div class="stat-card-delta"><i class="fas fa-arrow-up"></i> +38ha</div>
+        </div>
+        <div class="stat-card-val" id="ds-area">1,284</div>
+        <div class="stat-card-label">Hectares Sprayed</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-card-top">
+          <div class="stat-card-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="stat-card-delta neg"><i class="fas fa-arrow-up"></i> +1</div>
+        </div>
+        <div class="stat-card-val" id="ds-alerts">3</div>
+        <div class="stat-card-label">Active Alerts</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="dash-grid">
+      <!-- Flight Analytics Chart -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-chart-line"></i> FLIGHT ANALYTICS</div>
+          <div class="panel-badge">LAST 7 DAYS</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="flight-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Battery Status -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-battery-three-quarters"></i> BATTERY STATUS</div>
+          <div class="panel-badge">FLEET</div>
+        </div>
+        <div class="battery-list">
+          <div class="battery-item">
+            <div class="battery-item-top">
+              <span class="battery-label">EGS-7X Alpha</span>
+              <span class="battery-pct high" id="bat1">87%</span>
+            </div>
+            <div class="battery-bar"><div class="battery-fill high" id="bat1-bar" style="width:87%"></div></div>
+          </div>
+          <div class="battery-item">
+            <div class="battery-item-top">
+              <span class="battery-label">EGS-7X Beta</span>
+              <span class="battery-pct mid" id="bat2">54%</span>
+            </div>
+            <div class="battery-bar"><div class="battery-fill mid" id="bat2-bar" style="width:54%"></div></div>
+          </div>
+          <div class="battery-item">
+            <div class="battery-item-top">
+              <span class="battery-label">EGS-5 Gamma</span>
+              <span class="battery-pct low" id="bat3">23%</span>
+            </div>
+            <div class="battery-bar"><div class="battery-fill low" id="bat3-bar" style="width:23%"></div></div>
+          </div>
+          <div class="battery-item">
+            <div class="battery-item-top">
+              <span class="battery-label">EGS-5 Delta</span>
+              <span class="battery-pct high" id="bat4">92%</span>
+            </div>
+            <div class="battery-bar"><div class="battery-fill high" id="bat4-bar" style="width:92%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM GRID -->
+    <div class="dash-grid-3">
+      <!-- Spray Volume Chart -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-tint"></i> SPRAY VOLUME</div>
+          <div class="panel-badge">MONTHLY</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="spray-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Mission Distribution -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-chart-pie"></i> MISSION TYPES</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="mission-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Recent Missions -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-list"></i> RECENT MISSIONS</div>
+          <div class="panel-badge" style="cursor:pointer" onclick="navigateTo('history')">VIEW ALL →</div>
+        </div>
+        <div class="log-list">
+          <div class="log-item">
+            <div class="log-date">2026-05-21</div>
+            <div class="log-name">North Field A</div>
+            <div class="log-area">12.4 ha</div>
+            <div class="log-status done">DONE</div>
+          </div>
+          <div class="log-item">
+            <div class="log-date">2026-05-20</div>
+            <div class="log-name">Paddy Block 3</div>
+            <div class="log-area">8.7 ha</div>
+            <div class="log-status done">DONE</div>
+          </div>
+          <div class="log-item">
+            <div class="log-date">2026-05-20</div>
+            <div class="log-name">Cotton Zone 2</div>
+            <div class="log-area">15.1 ha</div>
+            <div class="log-status abort">ABORT</div>
+          </div>
+          <div class="log-item">
+            <div class="log-date">2026-05-22</div>
+            <div class="log-name">South Orchard</div>
+            <div class="log-area">6.2 ha</div>
+            <div class="log-status prog">LIVE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     DRONE CONNECTION PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-drone">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>DRONE</span> CONNECTION</div>
+        <div class="page-breadcrumb">// FLEET MANAGEMENT — 4 UNITS</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+      <button class="btn-primary" onclick="showToast('Scan','Network scan initiated...','info')">
+        <i class="fas fa-wifi"></i> SCAN NETWORK
+      </button>
+      <button class="btn-primary" onclick="navigateTo('connect'); return false;">
+          <i class="fas fa-plus"></i> ADD DRONE
+        </button>
+        </div>
+    </div>
+
+    <div class="drone-grid">
+      <div class="drone-card connected" onclick="showToast('EGS-7X Alpha','Already connected. Signal: Excellent','success')">
+        <div class="drone-card-header">
+          <div class="drone-icon-wrap"><i class="fas fa-drone-alt"></i></div>
+          <div>
+            <div class="drone-card-name">EGS-7X ALPHA</div>
+            <div class="drone-card-id">SN: EGS7X-2024-001 · Firmware 3.7.2</div>
+          </div>
+          <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="status-dot online"></div>
+              <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--neon-green)">CONNECTED</span>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+            </div>
+          </div>
+        </div>
+        <div class="drone-specs">
+          <div class="drone-spec"><div class="drone-spec-label">Battery</div><div class="drone-spec-val text-green">87%</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Altitude</div><div class="drone-spec-val">48.3m</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Speed</div><div class="drone-spec-val">12.4 m/s</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">GPS Lock</div><div class="drone-spec-val text-green">18 Sats</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Tank</div><div class="drone-spec-val">14.2 / 20L</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Temp</div><div class="drone-spec-val">38.4°C</div></div>
+        </div>
+        <button class="btn-connect active" onclick="event.stopPropagation();showToast('Drone','Disconnecting EGS-7X Alpha...','warning')">
+          <i class="fas fa-link-slash"></i> DISCONNECT
+        </button>
+      </div>
+
+      <div class="drone-card" onclick="connectDrone(this,'EGS-7X Beta')">
+        <div class="drone-card-header">
+          <div class="drone-icon-wrap"><i class="fas fa-drone-alt"></i></div>
+          <div>
+            <div class="drone-card-name">EGS-7X BETA</div>
+            <div class="drone-card-id">SN: EGS7X-2024-002 · Firmware 3.7.2</div>
+          </div>
+          <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="status-dot standby"></div>
+              <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--neon-amber)">STANDBY</span>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="drone-specs">
+          <div class="drone-spec"><div class="drone-spec-label">Battery</div><div class="drone-spec-val text-amber">54%</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Altitude</div><div class="drone-spec-val">0.0m</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Speed</div><div class="drone-spec-val">0.0 m/s</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">GPS Lock</div><div class="drone-spec-val text-green">14 Sats</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Tank</div><div class="drone-spec-val">20.0 / 20L</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Temp</div><div class="drone-spec-val">32.1°C</div></div>
+        </div>
+        <button class="btn-connect" onclick="event.stopPropagation();connectDrone(this.closest('.drone-card'),'EGS-7X Beta')">
+          <i class="fas fa-plug"></i> CONNECT
+        </button>
+      </div>
+
+      <div class="drone-card" onclick="connectDrone(this,'EGS-5 Gamma')">
+        <div class="drone-card-header">
+          <div class="drone-icon-wrap"><i class="fas fa-drone-alt"></i></div>
+          <div>
+            <div class="drone-card-name">EGS-5 GAMMA</div>
+            <div class="drone-card-id">SN: EGS5-2023-007 · Firmware 3.5.1</div>
+          </div>
+          <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="status-dot" style="background:var(--neon-red)"></div>
+              <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--neon-red)">LOW BATTERY</span>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar"></div>
+              <div class="signal-bar"></div>
+              <div class="signal-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="drone-specs">
+          <div class="drone-spec"><div class="drone-spec-label">Battery</div><div class="drone-spec-val text-red">23%</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Altitude</div><div class="drone-spec-val">0.0m</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Speed</div><div class="drone-spec-val">0.0 m/s</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">GPS Lock</div><div class="drone-spec-val text-amber">8 Sats</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Tank</div><div class="drone-spec-val">18.5 / 20L</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Temp</div><div class="drone-spec-val">41.2°C</div></div>
+        </div>
+        <button class="btn-connect" onclick="event.stopPropagation();showToast('Warning','Low battery — charge before connecting','warning')">
+          <i class="fas fa-plug"></i> CONNECT
+        </button>
+      </div>
+
+      <div class="drone-card" onclick="connectDrone(this,'EGS-5 Delta')">
+        <div class="drone-card-header">
+          <div class="drone-icon-wrap"><i class="fas fa-drone-alt"></i></div>
+          <div>
+            <div class="drone-card-name">EGS-5 DELTA</div>
+            <div class="drone-card-id">SN: EGS5-2023-012 · Firmware 3.6.0</div>
+          </div>
+          <div style="margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="status-dot standby"></div>
+              <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--neon-amber)">STANDBY</span>
+            </div>
+            <div class="signal-bars">
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+              <div class="signal-bar active"></div>
+            </div>
+          </div>
+        </div>
+        <div class="drone-specs">
+          <div class="drone-spec"><div class="drone-spec-label">Battery</div><div class="drone-spec-val text-green">92%</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Altitude</div><div class="drone-spec-val">0.0m</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Speed</div><div class="drone-spec-val">0.0 m/s</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">GPS Lock</div><div class="drone-spec-val text-green">16 Sats</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Tank</div><div class="drone-spec-val">20.0 / 20L</div></div>
+          <div class="drone-spec"><div class="drone-spec-label">Temp</div><div class="drone-spec-val">30.8°C</div></div>
+        </div>
+        <button class="btn-connect" onclick="event.stopPropagation();connectDrone(this.closest('.drone-card'),'EGS-5 Delta')">
+          <i class="fas fa-plug"></i> CONNECT
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- FIXED CONNECT PAGE -->
+<div id="page-connectContent">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>DRONE</span> CONNECTION</div>
+        <div class="page-breadcrumb">// ESTABLISH SECURE MAVLINK TELEMETRY LINK</div>
+      </div>
+      <button class="btn-primary" onclick="navigateTo('drone')">
+        ← BACK TO FLEET
+      </button>
+    </div>
+
+    <div class="drone-grid">
+      <!-- Connection Form -->
+      <div class="connect-panel glass-card">
+        <div class="connect-panel-title">
+          <i class="fas fa-plug"></i> CONNECTION PARAMETERS
+        </div>
+        
+        <form id="droneConnectForm">
+          <div class="form-group">
+            <label class="form-label">Drone Name / ID</label>
+            <div class="form-input-icon">
+              <i class="fas fa-drone"></i>
+              <input type="text" id="droneName" class="form-input" value="EGS-7X Alpha" placeholder="EGS-7X Alpha">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Connection Type</label>
+            <select id="connectionType" class="form-input">
+              <option value="udp">UDP (WiFi) - Recommended</option>
+              <option value="tcp">TCP</option>
+              <option value="serial">Serial (USB)</option>
+              <option value="bluetooth">Bluetooth</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">IP Address / Port</label>
+            <div class="form-input-icon">
+              <i class="fas fa-network-wired"></i>
+              <input type="text" id="droneIP" class="form-input" value="192.168.4.1:14550">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Firmware Version</label>
+            <div class="form-input-icon">
+              <i class="fas fa-code-branch"></i>
+              <input type="text" id="fwVersion" class="form-input" value="ArduPilot 4.5.x">
+            </div>
+          </div>
+
+          <button type="button" class="btn-connect-submit" onclick="establishConnection()">
+            <i class="fas fa-satellite-dish"></i> ESTABLISH CONNECTION
+          </button>
+        </form>
+      </div>
+
+      <!-- Status Sidebar -->
+      <div class="connect-panel connect-status-panel">
+        <div id="connectStatus" class="status-big">
+          <span class="status-dot offline"></span> DISCONNECTED
+        </div>
+        <div class="status-label">TELEMETRY STATUS</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<!-- ═══════════════════════════════════════════════════
+     MISSION PLANNING PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-mission">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>MISSION</span> PLANNING</div>
+        <div class="page-breadcrumb">// GEOSPATIAL FIELD MAPPING — AI ROUTE OPTIMIZER</div>
+      </div>
+      <button class="btn-primary" onclick="startMission()">
+        <i class="fas fa-paper-plane"></i> DEPLOY MISSION
+      </button>
+    </div>
+
+    <div class="mission-layout">
+      <div id="map-container">
+        <div id="mission-map"></div>
+        <div class="map-overlay">
+          <button class="map-btn" onclick="setMapMode('waypoint')"><i class="fas fa-map-pin"></i> WAYPOINTS</button>
+          <button class="map-btn" onclick="setMapMode('polygon')"><i class="fas fa-draw-polygon"></i> BOUNDARY</button>
+          <button class="map-btn" onclick="clearWaypoints()"><i class="fas fa-trash"></i> CLEAR</button>
+          <button class="map-btn" onclick="map.locate({setView:true,maxZoom:14})"><i class="fas fa-crosshairs"></i> MY LOCATION</button>
+        </div>
+      </div>
+
+      <div class="mission-sidebar">
+        <div class="mission-panel">
+          <div class="mission-panel-title"><i class="fas fa-info-circle"></i> MISSION PARAMETERS</div>
+          <div class="mission-stat-row"><div class="ms-label">Coverage Area</div><div class="ms-val" id="ms-area">0.00 ha</div></div>
+          <div class="mission-stat-row"><div class="ms-label">Waypoints</div><div class="ms-val" id="ms-wps">0</div></div>
+          <div class="mission-stat-row"><div class="ms-label">Est. Flight Time</div><div class="ms-val" id="ms-time">0 min</div></div>
+          <div class="mission-stat-row"><div class="ms-label">Spray Volume</div><div class="ms-val" id="ms-spray">0.0 L</div></div>
+          <div class="mission-stat-row"><div class="ms-label">Flight Altitude</div><div class="ms-val">25m</div></div>
+          <div class="mission-stat-row"><div class="ms-label">Spray Rate</div><div class="ms-val">2.4 L/ha</div></div>
+        </div>
+
+        <div class="mission-panel">
+          <div class="mission-panel-title"><i class="fas fa-map-pin"></i> WAYPOINTS</div>
+          <div class="waypoint-list" id="waypoint-list">
+            <div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-dim);padding:10px 0">Click map to add waypoints</div>
+          </div>
+        </div>
+
+        <div class="mission-panel">
+          <div class="mission-panel-title"><i class="fas fa-cog"></i> SPRAY SETTINGS</div>
+          <div class="slider-group" style="margin-bottom:16px">
+            <div class="slider-label-row">
+              <span class="slider-label">Flight Height</span>
+              <span class="slider-val-display" id="s-height-val">25m</span>
+            </div>
+            <input type="range" min="5" max="50" value="25" oninput="document.getElementById('s-height-val').textContent=this.value+'m'">
+          </div>
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span class="slider-label">Overlap %</span>
+              <span class="slider-val-display" id="s-overlap-val">30%</span>
+            </div>
+            <input type="range" min="10" max="60" value="30" oninput="document.getElementById('s-overlap-val').textContent=this.value+'%'">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SPRAY CONTROL PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-spray">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>SPRAY</span> CONTROL PANEL</div>
+        <div class="page-breadcrumb">// FLUID MANAGEMENT — PRECISION DELIVERY SYSTEM</div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn-primary" style="border-color:var(--neon-green);color:var(--neon-green);background:rgba(0,255,136,0.08)" onclick="showToast('Spray','Spray system activated!','success')">
+          <i class="fas fa-play"></i> START SPRAY
+        </button>
+        <button class="btn-primary" style="border-color:var(--neon-red);color:var(--neon-red);background:rgba(255,34,68,0.08)" onclick="showToast('Spray','Spray system stopped.','warning')">
+          <i class="fas fa-stop"></i> STOP
+        </button>
+      </div>
+    </div>
+
+    <div class="spray-grid">
+      <!-- Pressure Gauge -->
+      <div class="spray-panel">
+        <div class="spray-panel-title"><i class="fas fa-tachometer-alt"></i> PRESSURE GAUGE</div>
+        <div class="gauge-wrap">
+          <div class="gauge-svg-wrap">
+            <svg class="gauge-svg" viewBox="0 0 160 160">
+              <path d="M20,120 A75,75,0,1,1,140,120" fill="none" stroke="rgba(0,212,255,0.1)" stroke-width="12" stroke-linecap="round"/>
+              <path id="gauge-arc" d="M20,120 A75,75,0,1,1,140,120" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="70"/>
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#0080ff"/>
+                  <stop offset="100%" stop-color="#00d4ff"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="gauge-val"><span id="gauge-psi">4.2</span><span style="font-size:0.7rem;color:var(--text-dim)"> BAR</span></div>
+          </div>
+          <div class="gauge-label">NOZZLE PRESSURE</div>
+        </div>
+
+        <div class="separator"></div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Pressure Target</span>
+            <span class="slider-val-display" id="pres-val">4.2 BAR</span>
+          </div>
+          <input type="range" min="1" max="8" step="0.1" value="4.2" oninput="updatePressure(this.value)">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Flow Rate</span>
+            <span class="slider-val-display" id="flow-val">2.4 L/min</span>
+          </div>
+          <input type="range" min="0.5" max="6" step="0.1" value="2.4" oninput="document.getElementById('flow-val').textContent=parseFloat(this.value).toFixed(1)+' L/min'">
+        </div>
+      </div>
+
+      <!-- Tank Levels -->
+      <div class="spray-panel">
+        <div class="spray-panel-title"><i class="fas fa-fill-drip"></i> TANK LEVELS</div>
+        <div class="tank-display">
+          <div class="tank-visual">
+            <div class="tank-body">
+              <div class="tank-fill" id="tank-fill" style="height:71%"></div>
+            </div>
+            <div class="tank-label">MAIN TANK</div>
+          </div>
+          <div class="tank-stats">
+            <div class="tank-stat-row"><div class="ts-label">Volume</div><div class="ts-val" id="tank-vol">14.2 L</div></div>
+            <div class="tank-stat-row"><div class="ts-label">Capacity</div><div class="ts-val">20.0 L</div></div>
+            <div class="tank-stat-row"><div class="ts-label">Used</div><div class="ts-val">5.8 L</div></div>
+            <div class="tank-stat-row"><div class="ts-label">Flow</div><div class="ts-val text-green">ACTIVE</div></div>
+            <div class="tank-stat-row"><div class="ts-label">Remaining</div><div class="ts-val" id="tank-time">5.9 min</div></div>
+          </div>
+        </div>
+
+        <div class="separator"></div>
+
+        <div class="slider-group">
+          <div class="slider-label-row">
+            <span class="slider-label">Tank Level Adjust</span>
+            <span class="slider-val-display" id="tank-slider-val">71%</span>
+          </div>
+          <input type="range" min="0" max="100" value="71" oninput="updateTank(this.value)">
+        </div>
+      </div>
+
+      <!-- Spray Modes + System Status -->
+      <div class="spray-panel">
+        <div class="spray-panel-title"><i class="fas fa-th"></i> SPRAY MODES</div>
+        <div class="mode-grid">
+          <div class="mode-btn active" onclick="setMode(this)">
+            <i class="fas fa-equals"></i> UNIFORM
+          </div>
+          <div class="mode-btn" onclick="setMode(this)">
+            <i class="fas fa-project-diagram"></i> VARIABLE RATE
+          </div>
+          <div class="mode-btn" onclick="setMode(this)">
+            <i class="fas fa-border-all"></i> STRIP
+          </div>
+          <div class="mode-btn" onclick="setMode(this)">
+            <i class="fas fa-bullseye"></i> SPOT TREAT
+          </div>
+        </div>
+
+        <div class="spray-panel-title" style="margin-top:4px"><i class="fas fa-heartbeat"></i> SYSTEM STATUS</div>
+        <div class="sys-status-list">
+          <div class="sys-row"><div class="sys-name"><i class="fas fa-circle-notch"></i> Pump Motor</div><div class="sys-badge ok">NOMINAL</div></div>
+          <div class="sys-row"><div class="sys-name"><i class="fas fa-thermometer-half"></i> Motor Temp</div><div class="sys-badge warn">38.4°C</div></div>
+          <div class="sys-row"><div class="sys-name"><i class="fas fa-filter"></i> Nozzle Filter</div><div class="sys-badge ok">CLEAR</div></div>
+          <div class="sys-row"><div class="sys-name"><i class="fas fa-tint-slash"></i> Flow Sensor</div><div class="sys-badge ok">ACTIVE</div></div>
+          <div class="sys-row"><div class="sys-name"><i class="fas fa-compress"></i> Pressure Valve</div><div class="sys-badge ok">OPEN</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     LIVE TELEMETRY PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-telemetry">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>LIVE</span> TELEMETRY</div>
+        <div class="page-breadcrumb">// REAL-TIME DRONE TELEMETRY — EGS-7X ALPHA</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="status-dot online"></div>
+        <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--neon-green);letter-spacing:0.1em">LIVE · 2Hz UPDATE</span>
+      </div>
+    </div>
+
+    <!-- Telemetry Cards -->
+    <div class="telemetry-grid">
+      <div class="telem-card">
+        <i class="telem-icon fas fa-mountain"></i>
+        <div class="telem-value" id="t-alt">48.3</div>
+        <div class="telem-unit">meters</div>
+        <div class="telem-label">Altitude</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-battery-three-quarters" style="color:var(--neon-green)"></i>
+        <div class="telem-value" id="t-bat">87</div>
+        <div class="telem-unit">percent</div>
+        <div class="telem-label">Battery Level</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-wind" style="color:var(--neon-amber)"></i>
+        <div class="telem-value" id="t-spd">12.4</div>
+        <div class="telem-unit">m/s</div>
+        <div class="telem-label">Ground Speed</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-satellite" style="color:var(--neon-purple)"></i>
+        <div class="telem-value" id="t-gps">18</div>
+        <div class="telem-unit">satellites</div>
+        <div class="telem-label">GPS Lock</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-signal" style="color:var(--neon-teal)"></i>
+        <div class="telem-value" id="t-sig">98</div>
+        <div class="telem-unit">percent</div>
+        <div class="telem-label">Signal Strength</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-thermometer-half" style="color:var(--neon-red)"></i>
+        <div class="telem-value" id="t-tmp">38.4</div>
+        <div class="telem-unit">celsius</div>
+        <div class="telem-label">Motor Temp</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-plane" style="color:var(--neon-amber)"></i>
+        <div class="telem-value" id="t-mode" style="font-size:1.1rem">AUTO</div>
+        <div class="telem-unit">mode</div>
+        <div class="telem-label">Flight Mode</div>
+      </div>
+      <div class="telem-card">
+        <i class="telem-icon fas fa-compass"></i>
+        <div class="telem-value" id="t-hdg">247</div>
+        <div class="telem-unit">degrees</div>
+        <div class="telem-label">Heading</div>
+      </div>
+    </div>
+
+    <!-- Charts + Activity -->
+    <div class="telem-chart-row">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-chart-area"></i> LIVE METRICS</div>
+          <div class="panel-badge">2Hz STREAM</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="telem-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title"><i class="fas fa-list-ul"></i> ACTIVITY FEED</div>
+          <div class="panel-badge" id="feed-count">12 events</div>
+        </div>
+        <div class="activity-feed" id="activity-feed"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MISSION HISTORY PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-history">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>MISSION</span> HISTORY</div>
+        <div class="page-breadcrumb">// FLIGHT LOGS — 247 MISSIONS</div>
+      </div>
+    </div>
+
+    <div class="history-summary">
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon"><i class="fas fa-flag-checkered"></i></div></div>
+        <div class="stat-card-val">247</div>
+        <div class="stat-card-label">Total Missions</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-card-top"><div class="stat-card-icon green"><i class="fas fa-check"></i></div></div>
+        <div class="stat-card-val">231</div>
+        <div class="stat-card-label">Successful</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-card-top"><div class="stat-card-icon amber"><i class="fas fa-leaf"></i></div></div>
+        <div class="stat-card-val">1,284</div>
+        <div class="stat-card-label">Ha Covered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-top"><div class="stat-card-icon"><i class="fas fa-clock"></i></div></div>
+        <div class="stat-card-val">482h</div>
+        <div class="stat-card-label">Flight Hours</div>
+      </div>
+    </div>
+
+    <div class="history-table-panel">
+      <div class="history-toolbar">
+        <div class="search-input-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" class="search-input" placeholder="Search missions..." id="history-search" oninput="filterHistory()">
+        </div>
+        <select class="filter-select" id="history-filter" onchange="filterHistory()">
+          <option value="">All Status</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="ABORTED">Aborted</option>
+          <option value="IN PROGRESS">In Progress</option>
+        </select>
+        <button class="export-btn" onclick="showToast('Export','CSV file downloaded!','success')">
+          <i class="fas fa-download"></i> CSV
+        </button>
+        <button class="export-btn" onclick="showToast('Export','PDF report generated!','success')">
+          <i class="fas fa-file-pdf"></i> PDF
+        </button>
+      </div>
+
+      <table class="data-table" id="history-table">
+        <thead>
+          <tr>
+            <th>Mission ID</th>
+            <th>Date</th>
+            <th>Field Name</th>
+            <th>Drone</th>
+            <th>Area (ha)</th>
+            <th>Duration</th>
+            <th>Volume (L)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SETTINGS PAGE
+═══════════════════════════════════════════════════ -->
+<div id="page-settings">
+  <div class="page-inner">
+    <div class="page-heading">
+      <div>
+        <div class="page-title"><span>SYSTEM</span> SETTINGS</div>
+        <div class="page-breadcrumb">// CONFIGURATION — USER PREFERENCES</div>
+      </div>
+      <button class="btn-primary" onclick="showToast('Settings','All changes saved successfully!','success')">
+        <i class="fas fa-save"></i> SAVE CHANGES
+      </button>
+    </div>
+
+    <div class="settings-layout">
+      <div class="settings-tabs">
+        <div class="settings-tab active" onclick="switchSettings(this,'profile')"><i class="fas fa-user"></i> Profile</div>
+        <div class="settings-tab" onclick="switchSettings(this,'notifications')"><i class="fas fa-bell"></i> Notifications</div>
+        <div class="settings-tab" onclick="switchSettings(this,'drone')"><i class="fas fa-drone-alt"></i> Drone Config</div>
+        <div class="settings-tab" onclick="switchSettings(this,'theme')"><i class="fas fa-palette"></i> Theme</div>
+        <div class="settings-tab" onclick="switchSettings(this,'diag')"><i class="fas fa-stethoscope"></i> Diagnostics</div>
+      </div>
+
+      <div class="settings-content" id="settings-content">
+
+        <!-- Profile -->
+        <div class="settings-panel" id="sp-profile">
+          <div class="settings-panel-title">USER PROFILE</div>
+          <div class="profile-wrap">
+            <div class="profile-avatar-big">AK</div>
+            <div class="profile-form">
+              <div class="form-group">
+                <label class="form-label">First Name</label>
+                <input type="text" class="form-input" value="Arjun">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-input" value="Kumar">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" value="arjun@estroglobal.in">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" class="form-input" value="+91 98765 43210">
+              </div>
+              <div class="form-group" style="grid-column:span 2">
+                <label class="form-label">Organization</label>
+                <input type="text" class="form-input" value="Estro Agri Solutions Pvt. Ltd.">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-panel" id="sp-notifications" style="display:none">
+          <div class="settings-panel-title">NOTIFICATION PREFERENCES</div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Mission Complete Alerts</div><div class="setting-desc">Notify when a mission finishes successfully</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Low Battery Warning</div><div class="setting-desc">Alert when drone battery drops below 20%</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Geofence Breach Alert</div><div class="setting-desc">Notify when drone exits defined operation zone</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Tank Level Warning</div><div class="setting-desc">Alert when spray tank drops below 15%</div></div>
+            <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Email Notifications</div><div class="setting-desc">Send mission summaries to your email</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">SMS Alerts</div><div class="setting-desc">Critical alerts via SMS</div></div>
+            <label class="toggle-switch"><input type="checkbox"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+        </div>
+
+        <!-- Drone Config -->
+        <div class="settings-panel" id="sp-drone" style="display:none">
+          <div class="settings-panel-title">DRONE PREFERENCES</div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Auto Return-to-Home</div><div class="setting-desc">Automatically return when battery reaches 15%</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Geofencing</div><div class="setting-desc">Enforce operational boundary limits</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Obstacle Avoidance</div><div class="setting-desc">AI-powered collision prevention system</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="form-group mt-20">
+            <label class="form-label">Default Flight Altitude (m)</label>
+            <input type="number" class="form-input" value="25" min="5" max="120">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Maximum Speed (m/s)</label>
+            <input type="number" class="form-input" value="15" min="1" max="20">
+          </div>
+        </div>
+
+        <!-- Theme -->
+        <div class="settings-panel" id="sp-theme" style="display:none">
+          <div class="settings-panel-title">THEME & DISPLAY</div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Dark Mode</div><div class="setting-desc">Cyberpunk dark theme (recommended)</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked onchange="toggleTheme()"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Neon Animations</div><div class="setting-desc">Enable glow and pulse effects</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked onchange="showToast('Settings', this.checked ? 'Neon animations enabled' : 'Neon animations disabled', 'info')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info"><div class="setting-name">Particle Background</div><div class="setting-desc">Enable particle canvas on landing page</div></div>
+            <label class="toggle-switch"><input type="checkbox" checked onchange="showToast('Settings', this.checked ? 'Particle background enabled' : 'Particle background disabled', 'info')"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+          </div>
+          <div class="form-group mt-20">
+            <label class="form-label">Accent Color</label>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <div onclick="showToast('Theme','Cyan accent applied!','success')" style="width:36px;height:36px;background:#00d4ff;border:2px solid #00d4ff;cursor:pointer;box-shadow:0 0 12px rgba(0,212,255,0.5)"></div>
+              <div onclick="showToast('Theme','Green accent applied!','success')" style="width:36px;height:36px;background:#00ff88;border:1px solid rgba(0,255,136,0.3);cursor:pointer;transition:all .3s" onmouseover="this.style.boxShadow='0 0 12px rgba(0,255,136,0.5)'" onmouseout="this.style.boxShadow='none'"></div>
+              <div onclick="showToast('Theme','Amber accent applied!','success')" style="width:36px;height:36px;background:#ffaa00;border:1px solid rgba(255,170,0,0.3);cursor:pointer;transition:all .3s" onmouseover="this.style.boxShadow='0 0 12px rgba(255,170,0,0.5)'" onmouseout="this.style.boxShadow='none'"></div>
+              <div onclick="showToast('Theme','Purple accent applied!','success')" style="width:36px;height:36px;background:#8844ff;border:1px solid rgba(136,68,255,0.3);cursor:pointer;transition:all .3s" onmouseover="this.style.boxShadow='0 0 12px rgba(136,68,255,0.5)'" onmouseout="this.style.boxShadow='none'"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostics -->
+        <div class="settings-panel" id="sp-diag" style="display:none">
+          <div class="settings-panel-title">SYSTEM DIAGNOSTICS</div>
+          <div class="diag-list">
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-microchip"></i> CPU Usage</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:34%;background:var(--neon-green)"></div></div><div class="diag-pct text-green">34%</div></div></div>
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-memory"></i> Memory</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:61%;background:var(--neon-amber)"></div></div><div class="diag-pct text-amber">61%</div></div></div>
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-hdd"></i> Storage</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:28%;background:var(--neon-green)"></div></div><div class="diag-pct text-green">28%</div></div></div>
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-wifi"></i> Network</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:92%;background:var(--neon-green)"></div></div><div class="diag-pct text-green">92%</div></div></div>
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-satellite-dish"></i> Telemetry Link</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:98%;background:var(--neon-green)"></div></div><div class="diag-pct text-green">98%</div></div></div>
+            <div class="diag-item"><div class="diag-name"><i class="fas fa-database"></i> Database</div><div class="diag-result"><div class="diag-bar-wrap"><div class="diag-bar" style="width:45%;background:var(--neon-green)"></div></div><div class="diag-pct text-green">45%</div></div></div>
+          </div>
+          <button class="btn-primary mt-20" onclick="showToast('Diagnostics','Full system check initiated...','info')" style="margin-top:20px">
+            <i class="fas fa-stethoscope"></i> RUN FULL DIAGNOSTIC
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const State = {
+  currentPage: 'loading',
+  mapMode: 'waypoint',
+  waypoints: [],
+  mapReady: false,
+  telemInterval: null,
+  feedEvents: [],
+  flightChart: null,
+  sprayChart: null,
+  missionChart: null,
+  telemChart: null,
+  telemData: { alt: [], spd: [], bat: [] },
+  maxTelemPoints: 20,
+};
+
+const PAGES_WITH_SIDEBAR = ['dashboard','drone','mission','spray','telemetry','history','settings','connect'];
+
+// ═══════════════════════════════════════════════
+// LOADING SEQUENCE
+// ═══════════════════════════════════════════════
+const LOADING_MSGS = [
+  'Calibrating sensors...',
+  'Initializing AI engine...',
+  'Connecting telemetry...',
+  'Mounting flight controllers...',
+  'Loading geospatial data...',
+  'Syncing drone fleet...',
+  'System ready.'
+];
+
+function runLoader() {
+  const bar = document.getElementById('loading-bar');
+  const pct = document.getElementById('loading-pct');
+  const msg = document.getElementById('loading-msg');
+  let progress = 0;
+  let msgIdx = 0;
+
+  const tick = () => {
+    if (progress >= 100) {
+      bar.style.width = '100%';
+      pct.textContent = '100%';
+      msg.textContent = 'System ready.';
+      setTimeout(() => {
+        const loader = document.getElementById('page-loading');
+        loader.style.opacity = '0';
+        loader.style.transition = 'opacity 0.8s ease';
+        setTimeout(() => {
+          loader.style.display = 'none';
+          navigateTo('landing');
+        }, 800);
+      }, 600);
+      return;
+    }
+    const inc = Math.random() * 12 + 3;
+    progress = Math.min(100, progress + inc);
+    bar.style.width = progress + '%';
+    pct.textContent = Math.floor(progress) + '%';
+    if (msgIdx < LOADING_MSGS.length - 1 && progress > (msgIdx + 1) * 14) {
+      msgIdx++;
+      msg.textContent = LOADING_MSGS[msgIdx];
+    }
+    setTimeout(tick, 180 + Math.random() * 200);
+  };
+  setTimeout(tick, 300);
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const PAGE_IDS = {
+  landing: 'page-landing',
+  login: 'page-login',
+  
+  register: 'page-register',
+  dashboard: 'page-dashboard',
+  connect: 'page-connectContent',
+  drone: 'page-drone',
+  mission: 'page-mission',
+  spray: 'page-spray',
+  telemetry: 'page-telemetry',
+  history: 'page-history',
+  settings: 'page-settings',
+};
+
+const PAGE_TITLES = {
+  dashboard: 'COMMAND DASHBOARD',
+  connect: 'DRONE CONNECTION',
+  drone: 'DRONE CONNECTION',
+  mission: 'MISSION PLANNING',
+  spray: 'SPRAY CONTROL',
+  telemetry: 'LIVE TELEMETRY',
+  history: 'MISSION HISTORY',
+  settings: 'SETTINGS',
+  
+};
+
+function navigateTo(page) {
+  // Hide all pages
+  Object.values(PAGE_IDS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.remove('active'); el.style.display = 'none'; }
+  });
+
+  const target = PAGE_IDS[page];
+  if (!target) return;
+
+  const el = document.getElementById(target);
+  if (!el) return;
+
+  // Show sidebar/topnav for app pages
+  const isApp = PAGES_WITH_SIDEBAR.includes(page);
+  document.getElementById('app-sidebar').style.display = isApp ? 'flex' : 'none';
+  document.getElementById('app-topnav').style.display  = isApp ? 'flex' : 'none';
+
+  el.classList.add('active');
+  el.style.display = isApp ? 'block' : (page === 'landing' ? 'block' : 'flex');
+
+  State.currentPage = page;
+
+  // Update topnav title
+  if (PAGE_TITLES[page]) {
+    document.getElementById('topnav-page-title').textContent = PAGE_TITLES[page];
+  }
+
+  // Update sidebar active state
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => {
+    if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(`'${page}'`)) {
+      l.classList.add('active');
+    }
+  });
+
+  // Page-specific init
+  if (page === 'landing') initParticles();
+  if (page === 'dashboard') initDashboardCharts();
+  if (page === 'mission' && !State.mapReady) initMap();
+  if (page === 'telemetry') initTelemetry();
+  if (page === 'history') initHistory();
+
+  // Close mobile sidebar
+  closeSidebar();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════
+// SIDEBAR TOGGLE (MOBILE)
+// ═══════════════════════════════════════════════
+function toggleSidebar() {
+  const sb = document.getElementById('app-sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+
+function closeSidebar() {
+  document.getElementById('app-sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  const el = document.getElementById('topnav-clock');
+  if (el) el.textContent = `${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ═══════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════
+function initParticles() {
+  const canvas = document.getElementById('particle-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const particles = Array.from({length: 60}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: (Math.random() - 0.5) * 0.4,
+    r: Math.random() * 1.5 + 0.5,
+    a: Math.random() * 0.5 + 0.1,
+    color: Math.random() > 0.6 ? '#00ff88' : '#00d4ff',
+  }));
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.a;
+      ctx.fill();
+    });
+
+    // Lines between close particles
+    ctx.globalAlpha = 0.04;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = '#00d4ff';
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// Counter animation
+function animateCounters() {
+  document.querySelectorAll('.counter').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    let current = 0;
+    const suffix = el.innerHTML.match(/<span>(.*?)<\/span>/)?.[1] || '';
+    const step = target / 60;
+    const tick = () => {
+      current = Math.min(target, current + step);
+      el.innerHTML = Math.floor(current).toLocaleString() + (suffix ? `<span>${suffix}</span>` : '');
+      if (current < target) requestAnimationFrame(tick);
+    };
+    tick();
+  });
+}
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+function handleLogin() {
+  const email = document.getElementById('login-email').value;
+  const pwd   = document.getElementById('login-pwd').value;
+  let valid = true;
+
+  if (!email || !email.includes('@')) {
+    document.getElementById('login-email-err').style.display = 'block';
+    valid = false;
+  } else {
+    document.getElementById('login-email-err').style.display = 'none';
+  }
+
+  if (!pwd || pwd.length < 6) {
+    document.getElementById('login-pwd-err').style.display = 'block';
+    valid = false;
+  } else {
+    document.getElementById('login-pwd-err').style.display = 'none';
+  }
+
+  if (valid) {
+    showToast('Authentication','Login successful! Welcome back.','success');
+    setTimeout(() => navigateTo('dashboard'), 800);
+  }
+}
+
+function handleRegister() {
+  showToast('Account Created','Welcome to Estro Global! Your command center is ready.','success');
+  setTimeout(() => navigateTo('dashboard'), 1000);
+}
+
+function checkPwdStrength(val) {
+  const bars = ['ps1','ps2','ps3','ps4'];
+  bars.forEach(id => {
+    const b = document.getElementById(id);
+    b.className = 'pwd-bar';
+  });
+  if (!val) return;
+  const strength = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].filter(r => r.test(val)).length;
+  const cls = val.length < 6 ? 'active-weak' : strength <= 2 ? 'active-fair' : 'active-strong';
+  const num = val.length < 6 ? 1 : strength <= 2 ? 2 : strength >= 3 ? 3 : 4;
+  for (let i = 0; i < Math.min(num + (val.length >= 12 ? 1 : 0), 4); i++) {
+    document.getElementById(bars[i]).className = `pwd-bar ${cls}`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD CHARTS
+// ═══════════════════════════════════════════════
+function initDashboardCharts() {
+  if (State.flightChart) return; // already initialized
+
+  const chartDefaults = {
+    color: '#7ab8d4',
+    borderColor: 'rgba(0,212,255,0.3)',
+    gridColor: 'rgba(0,212,255,0.06)',
+  };
+
+  // Flight Analytics
+  const fc = document.getElementById('flight-chart');
+  if (fc) {
+    State.flightChart = new Chart(fc, {
+      type: 'line',
+      data: {
+        labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        datasets: [{
+          label: 'Missions',
+          data: [4,7,5,9,6,11,8],
+          borderColor: '#00d4ff',
+          backgroundColor: 'rgba(0,212,255,0.06)',
+          borderWidth: 2,
+          pointBackgroundColor: '#00d4ff',
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: true,
+          tension: 0.4,
+        },{
+          label: 'Hectares',
+          data: [18,32,24,45,28,52,38],
+          borderColor: '#00ff88',
+          backgroundColor: 'rgba(0,255,136,0.04)',
+          borderWidth: 2,
+          pointBackgroundColor: '#00ff88',
+          pointRadius: 4,
+          fill: true,
+          tension: 0.4,
+        }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:chartDefaults.color,font:{family:"'Rajdhani'"},boxWidth:12}}}, scales:{x:{ticks:{color:chartDefaults.color},grid:{color:chartDefaults.gridColor}},y:{ticks:{color:chartDefaults.color},grid:{color:chartDefaults.gridColor}}}}
+    });
+  }
+
+  // Spray Volume (Bar)
+  const sc = document.getElementById('spray-chart');
+  if (sc) {
+    State.sprayChart = new Chart(sc, {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        datasets: [{
+          label: 'Liters',
+          data: [280,320,410,380,460,320],
+          backgroundColor: 'rgba(0,128,255,0.4)',
+          borderColor: '#0080ff',
+          borderWidth: 1,
+          borderRadius: 2,
+        }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:chartDefaults.color,font:{size:10}},grid:{display:false}},y:{ticks:{color:chartDefaults.color,font:{size:10}},grid:{color:chartDefaults.gridColor}}}}
+    });
+  }
+
+  // Mission distribution (Doughnut)
+  const mc = document.getElementById('mission-chart');
+  if (mc) {
+    State.missionChart = new Chart(mc, {
+      type: 'doughnut',
+      data: {
+        labels: ['Spray','Survey','Test','Manual'],
+        datasets: [{
+          data: [68,18,8,6],
+          backgroundColor: ['rgba(0,212,255,0.6)','rgba(0,255,136,0.6)','rgba(255,170,0,0.6)','rgba(136,68,255,0.6)'],
+          borderColor: ['#00d4ff','#00ff88','#ffaa00','#8844ff'],
+          borderWidth: 1,
+        }]
+      },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:chartDefaults.color,font:{family:"'Rajdhani'"},boxWidth:10,padding:10}}},cutout:'65%'}
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════
+// MISSION MAP
+// ═══════════════════════════════════════════════
+let map, drawnPolygon;
+
+function initMap() {
+  if (State.mapReady) return;
+
+  map = L.map('mission-map', {
+    center: [17.385, 78.487],
+    zoom: 14,
+    zoomControl: true,
+  });
+
+  // Google Satellite Tiles
+  L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+    attribution: '© Google',
+    maxZoom: 200,
+    subdomains: ['mt0', 'mt1', 'mt2', 'mt3']
+  }).addTo(map);
+
+  State.mapReady = true;
+
+  map.on('click', e => {
+    if (State.mapMode === 'waypoint') addWaypoint(e.latlng);
+  });
+
+  map.on('locationfound', e => {
+    map.setView(e.latlng, 14);
+    showToast('Location','GPS location found!','success');
+  });
+
+  // Demo waypoints
+  setTimeout(() => {
+    addWaypoint({ lat: 17.387, lng: 78.490 });
+    addWaypoint({ lat: 17.384, lng: 78.493 });
+    addWaypoint({ lat: 17.381, lng: 78.490 });
+  }, 800);
+}
+
+function setMapMode(mode) {
+  State.mapMode = mode;
+  document.querySelectorAll('.map-btn').forEach(b => b.classList.remove('active'));
+  event.target.closest('.map-btn').classList.add('active');
+  showToast('Map Mode', mode === 'waypoint' ? 'Click to place waypoints' : 'Click to draw boundary','info');
+}
+
+const waypointIcon = L.divIcon({
+  html: `<div style="width:12px;height:12px;background:#00d4ff;border:2px solid rgba(0,212,255,0.5);box-shadow:0 0 8px rgba(0,212,255,0.6);transform:rotate(45deg)"></div>`,
+  iconSize: [12,12],
+  iconAnchor: [6,6],
+  className: '',
+});
+
+function addWaypoint(latlng) {
+  const marker = L.marker(latlng, { icon: waypointIcon }).addTo(map);
+  State.waypoints.push({ latlng, marker });
+  updateMissionStats();
+  renderWaypointList();
+
+  if (State.waypoints.length > 1) {
+    if (drawnPolygon) map.removeLayer(drawnPolygon);
+    const pts = State.waypoints.map(w => w.latlng);
+    drawnPolygon = L.polygon(pts, {
+      color: '#00d4ff',
+      fillColor: 'rgba(0,212,255,0.08)',
+      fillOpacity: 1,
+      weight: 1.5,
+      dashArray: '4 4',
+    }).addTo(map);
+  }
+}
+
+function clearWaypoints() {
+  State.waypoints.forEach(w => map.removeLayer(w.marker));
+  State.waypoints = [];
+  if (drawnPolygon) { map.removeLayer(drawnPolygon); drawnPolygon = null; }
+  updateMissionStats();
+  renderWaypointList();
+  showToast('Map','Waypoints cleared','info');
+}
+
+function updateMissionStats() {
+  const n = State.waypoints.length;
+  document.getElementById('ms-wps').textContent = n;
+  const area = (n * 1.8).toFixed(2);
+  document.getElementById('ms-area').textContent = area + ' ha';
+  document.getElementById('ms-time').textContent = Math.ceil(n * 2.5) + ' min';
+  document.getElementById('ms-spray').textContent = (parseFloat(area) * 2.4).toFixed(1) + ' L';
+}
+
+function renderWaypointList() {
+  const list = document.getElementById('waypoint-list');
+  if (!State.waypoints.length) {
+    list.innerHTML = '<div style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-dim);padding:10px 0">Click map to add waypoints</div>';
+    return;
+  }
+  list.innerHTML = State.waypoints.map((w,i) => `
+    <div class="waypoint-item">
+      <div class="wp-num">${i+1}</div>
+      <div class="wp-coords">${w.latlng.lat.toFixed(4)}, ${w.latlng.lng.toFixed(4)}</div>
+      <i class="fas fa-times wp-del" onclick="removeWaypoint(${i})"></i>
+    </div>
+  `).join('');
+}
+
+function removeWaypoint(i) {
+  map.removeLayer(State.waypoints[i].marker);
+  State.waypoints.splice(i,1);
+  if (drawnPolygon) { map.removeLayer(drawnPolygon); drawnPolygon = null; }
+  if (State.waypoints.length > 1) {
+    const pts = State.waypoints.map(w => w.latlng);
+    drawnPolygon = L.polygon(pts, { color: '#00d4ff', fillColor: 'rgba(0,212,255,0.08)', fillOpacity: 1, weight: 1.5, dashArray: '4 4' }).addTo(map);
+  }
+  updateMissionStats();
+  renderWaypointList();
+}
+
+// ═══════════════════════════════════════════════
+// START MISSION — sends command to drone
+// ═══════════════════════════════════════════════
+async function startMission() {
+  showToast('Mission', 'Sending launch command...', 'info');
+  try {
+    const res = await fetch('http://10.231.65.22:5000/start-mission', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const data = await res.json();
+    if (data.status === 'mission started') {
+      showToast('Mission', 'Mission launched successfully!', 'success');
+      addFeedEvent('ok', 'Mission command sent — drone navigating');
+    }
+  } catch (err) {
+    showToast('Error', 'Could not reach drone. Check connection.', 'error');
+  }
+}
+
+// Re-run counters when landing page shown
+const origNav = navigateTo;
+
+// ═══════════════════════════════════════════════
+// SPRAY CONTROL
+// ═══════════════════════════════════════════════
+function updatePressure(val) {
+  const v = parseFloat(val).toFixed(1);
+  document.getElementById('pres-val').textContent = v + ' BAR';
+  document.getElementById('gauge-psi').textContent = v;
+  const arc = document.getElementById('gauge-arc');
+  if (arc) {
+    const pct = (val - 1) / 7;
+    arc.setAttribute('stroke-dashoffset', 235 - pct * 235);
+  }
+}
+
+function updateTank(val) {
+  document.getElementById('tank-slider-val').textContent = val + '%';
+  document.getElementById('tank-fill').style.height = val + '%';
+  const liters = (val / 100 * 20).toFixed(1);
+  document.getElementById('tank-vol').textContent = liters + ' L';
+  const flowRate = 2.4;
+  const remaining = (liters / flowRate).toFixed(1);
+  document.getElementById('tank-time').textContent = remaining + ' min';
+}
+
+function setMode(el) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  showToast('Spray Mode', el.textContent.trim() + ' mode activated','info');
+}
+
+// ═══════════════════════════════════════════════
+// LIVE TELEMETRY
+// ═══════════════════════════════════════════════
+const FLIGHT_MODES = ['AUTO', 'MANUAL', 'LOITER', 'RTH', 'SPRAY'];
+const FEED_MSGS = [
+  ['info', 'Altitude nominal at cruise height'],
+  ['ok',   'GPS lock: 18 satellites acquired'],
+  ['info', 'Spray nozzle #3 active'],
+  ['warn', 'Wind speed increasing: 4.2 m/s'],
+  ['ok',   'Waypoint 3 of 8 reached'],
+  ['info', 'Battery: 87% — est. 28 min remaining'],
+  ['ok',   'Spray pattern alignment confirmed'],
+  ['info', 'Turn maneuver at heading 247°'],
+  ['warn', 'Mild turbulence detected'],
+  ['ok',   'Obstacle clear — continuing path'],
+];
+
+function initTelemetry() {
+  if (State.telemInterval) return;
+
+  // Seed data
+  for (let i = 0; i < State.maxTelemPoints; i++) {
+    State.telemData.alt.push(45 + Math.random() * 10);
+    State.telemData.spd.push(10 + Math.random() * 6);
+    State.telemData.bat.push(87 - i * 0.3);
+  }
+
+  const tc = document.getElementById('telem-chart');
+  if (tc) {
+    State.telemChart = new Chart(tc, {
+      type: 'line',
+      data: {
+        labels: State.telemData.alt.map((_,i) => ''),
+        datasets: [
+          { label: 'Alt (m)',  data: State.telemData.alt, borderColor: '#00d4ff', backgroundColor: 'rgba(0,212,255,0.04)', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: true },
+          { label: 'Spd (m/s)',data: State.telemData.spd, borderColor: '#00ff88', backgroundColor: 'rgba(0,255,136,0.04)', borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: true },
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:false, animation:{duration:200}, plugins:{legend:{labels:{color:'#7ab8d4',font:{family:"'Rajdhani'"},boxWidth:10}}}, scales:{x:{display:false},y:{ticks:{color:'#7ab8d4',font:{size:10}},grid:{color:'rgba(0,212,255,0.06)'}}}}
+    });
+  }
+
+  // Seed activity feed
+  FEED_MSGS.forEach(([type, text]) => addFeedEvent(type, text));
+
+  State.telemInterval = setInterval(updateTelemetry, 2000);
+}
+
+const API_BASE = 'http://127.0.0.1:5000';
+
+async function updateTelemetry() {
+  let alt, bat, spd;
+
+  try {
+    const res = await fetch(`${API_BASE}/latest`);
+    const latest = await res.json();
+
+    if (latest && latest.timestamp) {
+      alt = +Number(latest.altitude).toFixed(1);
+      bat = +Number(latest.battery).toFixed(0);
+      spd = +Number(latest.speed).toFixed(1);
+    } else {
+      throw new Error('No telemetry data yet');
+    }
+  } catch (err) {
+    console.warn('Telemetry fetch failed, using fallback:', err);
+    alt = parseFloat(document.getElementById('t-alt').textContent) || 0;
+    bat = parseFloat(document.getElementById('t-bat').textContent) || 0;
+    spd = parseFloat(document.getElementById('t-spd').textContent) || 0;
+  }
+
+  // Not provided by main.py yet — keep simulated until real hardware sends these
+  const gps = 16 + Math.floor(Math.random() * 4);
+  const sig = 95 + Math.floor(Math.random() * 5);
+  const tmp = +(36 + Math.random() * 5).toFixed(1);
+  const hdg = Math.floor(Math.random() * 360);
+
+  document.getElementById('t-alt').textContent = alt;
+  document.getElementById('t-bat').textContent = bat;
+  document.getElementById('t-spd').textContent = spd;
+  document.getElementById('t-gps').textContent = gps;
+  document.getElementById('t-sig').textContent = sig;
+  document.getElementById('t-tmp').textContent = tmp;
+  document.getElementById('t-hdg').textContent = hdg;
+
+  // Update hero widgets too
+  const ha = document.getElementById('hw-alt'); if (ha) ha.innerHTML = alt + '<span class="tw-unit">m</span>';
+  const hb = document.getElementById('hw-bat'); if (hb) hb.innerHTML = bat + '<span class="tw-unit">%</span>';
+  const hs = document.getElementById('hw-spd'); if (hs) hs.innerHTML = spd + '<span class="tw-unit">m/s</span>';
+
+  // Update chart
+  State.telemData.alt.push(alt);
+  State.telemData.spd.push(spd);
+  if (State.telemData.alt.length > State.maxTelemPoints) {
+    State.telemData.alt.shift();
+    State.telemData.spd.shift();
+  }
+  if (State.telemChart) {
+    State.telemChart.data.datasets[0].data = [...State.telemData.alt];
+    State.telemChart.data.datasets[1].data = [...State.telemData.spd];
+    State.telemChart.update('none');
+  }
+
+  // Occasionally add feed event
+  if (Math.random() > 0.55) {
+    const events = [
+      ['info', `Altitude adjusted to ${alt}m`],
+      ['ok',   `Waypoint reached, proceeding...`],
+      ['info', `Speed: ${spd} m/s — heading ${hdg}°`],
+      ['warn', bat < 75 ? `Battery at ${bat}% — monitor` : `Signal check: ${sig}%`],
+    ];
+    const [type, text] = events[Math.floor(Math.random() * events.length)];
+    addFeedEvent(type, text);
+  }
+}
+
+function addFeedEvent(type, text) {
+  const feed = document.getElementById('activity-feed');
+  if (!feed) return;
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const item = document.createElement('div');
+  item.className = 'activity-item';
+  item.innerHTML = `<div class="activity-dot ${type}"></div><div class="activity-text">${text}</div><div class="activity-time">${time}</div>`;
+  feed.insertBefore(item, feed.firstChild);
+  if (feed.children.length > 20) feed.removeChild(feed.lastChild);
+  const fc = document.getElementById('feed-count');
+  if (fc) fc.textContent = feed.children.length + ' events';
+}
+
+// ═══════════════════════════════════════════════
+// MISSION HISTORY
+// ═══════════════════════════════════════════════
+const HISTORY_DATA = [
+  { id:'EGS-2026-247', date:'2026-05-22', field:'South Orchard',    drone:'EGS-7X Alpha', area:6.2,  dur:'42 min', vol:14.9, status:'IN PROGRESS' },
+  { id:'EGS-2026-246', date:'2026-05-21', field:'North Field A',    drone:'EGS-7X Alpha', area:12.4, dur:'1h 18m', vol:29.8, status:'COMPLETED' },
+  { id:'EGS-2026-245', date:'2026-05-21', field:'Paddy Block 3',    drone:'EGS-7X Beta',  area:8.7,  dur:'54 min', vol:20.9, status:'COMPLETED' },
+  { id:'EGS-2026-244', date:'2026-05-20', field:'Cotton Zone 2',    drone:'EGS-5 Gamma',  area:15.1, dur:'23 min', vol:8.4,  status:'ABORTED' },
+  { id:'EGS-2026-243', date:'2026-05-19', field:'Wheat Sector 1',   drone:'EGS-5 Delta',  area:22.3, dur:'2h 04m', vol:53.5, status:'COMPLETED' },
+  { id:'EGS-2026-242', date:'2026-05-18', field:'Sorghum Plot B',   drone:'EGS-7X Alpha', area:9.8,  dur:'58 min', vol:23.5, status:'COMPLETED' },
+  { id:'EGS-2026-241', date:'2026-05-17', field:'Rice Block East',  drone:'EGS-7X Beta',  area:18.4, dur:'1h 42m', vol:44.2, status:'COMPLETED' },
+  { id:'EGS-2026-240', date:'2026-05-16', field:'Maize Zone 4',     drone:'EGS-5 Delta',  area:7.2,  dur:'38 min', vol:17.3, status:'COMPLETED' },
+  { id:'EGS-2026-239', date:'2026-05-15', field:'Sunflower Block',  drone:'EGS-7X Alpha', area:11.0, dur:'1h 06m', vol:26.4, status:'COMPLETED' },
+  { id:'EGS-2026-238', date:'2026-05-14', field:'Test Flight 12',   drone:'EGS-5 Gamma',  area:2.1,  dur:'11 min', vol:3.2,  status:'ABORTED' },
+];
+
+function initHistory() {
+  renderHistory(HISTORY_DATA);
+}
+
+function renderHistory(data) {
+  const tbody = document.getElementById('history-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = data.map(r => {
+    const cls = r.status === 'COMPLETED' ? 'done' : r.status === 'ABORTED' ? 'abort' : 'prog';
+    return `<tr>
+      <td class="td-mono">${r.id}</td>
+      <td class="td-mono">${r.date}</td>
+      <td style="color:var(--text-primary);font-weight:600">${r.field}</td>
+      <td>${r.drone}</td>
+      <td class="td-mono">${r.area}</td>
+      <td class="td-mono">${r.dur}</td>
+      <td class="td-mono">${r.vol}</td>
+      <td><div class="log-status ${cls}">${r.status}</div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterHistory() {
+  const search = document.getElementById('history-search').value.toLowerCase();
+  const filter = document.getElementById('history-filter').value;
+  const filtered = HISTORY_DATA.filter(r => {
+    const matchSearch = !search || r.field.toLowerCase().includes(search) || r.id.toLowerCase().includes(search) || r.drone.toLowerCase().includes(search);
+    const matchFilter = !filter || r.status === filter;
+    return matchSearch && matchFilter;
+  });
+  renderHistory(filtered);
+}
+
+// ═══════════════════════════════════════════════
+// SETTINGS TABS
+// ═══════════════════════════════════════════════
+const SP_MAP = { profile:'sp-profile', notifications:'sp-notifications', drone:'sp-drone', theme:'sp-theme', diag:'sp-diag' };
+
+function switchSettings(el, key) {
+  document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  Object.values(SP_MAP).forEach(id => {
+    const panel = document.getElementById(id);
+    if (panel) panel.style.display = 'none';
+  });
+  const target = document.getElementById(SP_MAP[key]);
+  if (target) target.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════
+// DRONE CONNECTION
+// ═══════════════════════════════════════════════
+function connectDrone(card, name) {
+  showToast('Connecting', `Establishing link with ${name}...`, 'info');
+  setTimeout(() => {
+    card.classList.add('connected');
+    const btn = card.querySelector('.btn-connect');
+    btn.innerHTML = '<i class="fas fa-link-slash"></i> DISCONNECT';
+    btn.classList.add('active');
+    card.querySelector('.status-dot').className = 'status-dot online';
+    const statusText = card.querySelector('[style*="0.65rem"]');
+    if (statusText) {
+      statusText.style.color = 'var(--neon-green)';
+      statusText.textContent = 'CONNECTED';
+    }
+    showToast('Connected', `${name} online — telemetry streaming!`, 'success');
+  }, 1500);
+}
+
+// ═══════════════════════════════════════════════
+// TOAST NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function showToast(title, msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const icons = { info:'fas fa-info-circle', success:'fas fa-check-circle', warning:'fas fa-exclamation-triangle', error:'fas fa-times-circle' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type === 'success' ? 'success' : type === 'warning' ? 'warning' : type === 'error' ? 'error' : ''}`;
+  toast.innerHTML = `
+    <i class="toast-icon ${icons[type] || icons.info}"></i>
+    <div class="toast-body">
+      <div class="toast-title">${title.toUpperCase()}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <i class="fas fa-times toast-close" onclick="this.closest('.toast').remove()"></i>
+  `;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.4s';
+    setTimeout(() => toast.remove(), 400);
+  }, 4000);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+window.addEventListener('load', () => {
+  // Show only loading initially
+  document.querySelectorAll('.page').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+  document.getElementById('page-loading').style.display = 'flex';
+  document.getElementById('page-loading').classList.add('active');
+  document.getElementById('app-sidebar').style.display = 'none';
+  document.getElementById('app-topnav').style.display = 'none';
+
+  runLoader();
+
+  // Start telemetry simulation globally
+  setTimeout(() => {
+    setInterval(updateTelemetry, 2000);
+  }, 3000);
+
+  // Counter animation on landing
+  setTimeout(animateCounters, 200);
+});
+
+// Theme Toggle
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') !== 'light';
+  const toggleBtn = document.getElementById('theme-toggle');
+  
+  if (isDark) {
+    html.setAttribute('data-theme', 'light');
+    if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+    showToast('Theme', 'Light mode activated', 'info');
+  } else {
+    html.setAttribute('data-theme', 'dark');
+    if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+    showToast('Theme', 'Dark mode activated', 'info');
+  }
+  
+  // Sync the settings checkbox
+  const settingsCheckbox = document.querySelector('#sp-theme input[type="checkbox"]');
+  if (settingsCheckbox) {
+    settingsCheckbox.checked = !isDark;
+  }
+}
+function establishConnection() {
+  const badge = document.getElementById('connectStatusBadge');
+  badge.innerHTML = `<span class="status-dot online"></span> CONNECTING...`;
+  
+  setTimeout(() => {
+    badge.innerHTML = `<span class="status-dot online"></span> CONNECTED`;
+    badge.style.color = 'var(--neon-green)';
+    showToast('Success', 'MAVLink telemetry link established!', 'success');
+  }, 1800);
+}
+// Re-run counters when landing page shown
+const origNav = navigateTo;
+</script>
+
+</body>
+</html>
